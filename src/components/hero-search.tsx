@@ -22,7 +22,7 @@ const COPY = {
     placeholder: "دوّر على ماركة أو موديل… مثلًا: اديداس سامبا",
     sizeLabel: "اختار مقاسك (EU)",
     sizeGroupLabel: "اختار مقاس الجزمة (EU)",
-    submitDefault: "وريني الكوتشي",
+    submitDefault: "وريني الجزم",
     submitWithSize: (size: string) => `وريني مقاس ${size}`,
     trust: "waggado مش بتبيع جزم. بتشتري من المتجر نفسه.",
   },
@@ -47,7 +47,7 @@ export function HeroSearch({ lang }: HeroSearchProps) {
     <form
       role="search"
       aria-label={copy.searchLabel}
-      className="mt-6 max-w-2xl"
+      className="mt-6 w-full"
       onSubmit={(event) => {
         event.preventDefault();
         const normalized = normalizeArabicQuery(query);

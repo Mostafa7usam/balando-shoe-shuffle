@@ -49,17 +49,17 @@ export const Route = createFileRoute("/ar/")({
   },
   head: () => ({
     meta: [
-      { title: "waggado | قارن أسعار الكوتشي والجزم في مصر" },
+      { title: "waggado | قارن أسعار الجزم في مصر" },
       {
         name: "description",
         content:
-          "دوّر على كوتشي وجزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
+          "دوّر على جزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
       },
-      { property: "og:title", content: "waggado | قارن أسعار الكوتشي والجزم في مصر" },
+      { property: "og:title", content: "waggado | قارن أسعار الجزم في مصر" },
       {
         property: "og:description",
         content:
-          "دوّر على كوتشي وجزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
+          "دوّر على جزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
       },
       { property: "og:url", content: "https://waggado.app/ar" },
       { property: "og:type", content: "website" },
@@ -94,7 +94,7 @@ function ArabicLanding() {
   const { trending: loaderTrending, stats } = Route.useLoaderData();
   const loaderProducts = mapTrendingProducts(loaderTrending);
   const heroSubline = stats
-    ? `waggado بيجمعلك أكتر من ${roundDownForDisplay(stats.productCount).toLocaleString("en-US")} كوتشي وجزمة من ${stats.storeCount} متجر مصري في مكان واحد. اختار مقاسك، قارن الأسعار بالجنيه، وكمّل الشراء من المتجر نفسه.`
+    ? `waggado بيجمعلك أكتر من ${roundDownForDisplay(stats.productCount).toLocaleString("en-US")} جزمة من ${stats.storeCount} متجر مصري في مكان واحد. اختار مقاسك، قارن الأسعار بالجنيه، وكمّل الشراء من المتجر نفسه.`
     : "waggado بيجمعلك آلاف الأحذية من متاجر مصرية في مكان واحد. اختار مقاسك، قارن الأسعار بالجنيه، وكمّل الشراء من المتجر نفسه.";
   const { data: trendingProducts = [] } = useQuery({
     queryKey: ["homepage-trending-products-ar"],
@@ -112,11 +112,11 @@ function ArabicLanding() {
     ["اسيكس", "/search?q=asics"],
   ];
   const types = [
-    ["كوتشي", "sneaker"],
+    ["جزم رياضية", "sneaker"],
     ["صنادل", "sandal"],
     ["شباشب", "slide"],
     ["بوت", "boot"],
-    ["كوتشي جري", "running"],
+    ["جزم جري", "running"],
     ["كلوج", "clog"],
   ];
 
@@ -138,11 +138,13 @@ function ArabicLanding() {
 
       <main>
         <section className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
-          <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.15] text-foreground sm:text-6xl">
-            لاقي الكوتشي اللي يناسبك… بأحسن سعر في مصر
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{heroSubline}</p>
-          <HeroSearch lang="ar" />
+          <div className="max-w-3xl">
+            <h1 className="font-display text-4xl font-extrabold leading-[1.15] text-foreground sm:text-6xl">
+              لاقي الجزمة اللي تناسبك… بأحسن سعر في مصر
+            </h1>
+            <p className="mt-5 text-lg leading-8 text-muted-foreground">{heroSubline}</p>
+            <HeroSearch lang="ar" />
+          </div>
         </section>
 
         <section className="border-y border-border bg-card">
@@ -254,7 +256,7 @@ function ArabicLanding() {
           <div className="overflow-hidden rounded-3xl bg-primary px-6 py-10 text-center text-primary-foreground shadow-xl shadow-primary/20 sm:py-12">
             <BadgeCheck className="mx-auto h-10 w-10 opacity-80" />
             <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              الكوتشي المناسب ليك موجود في مصر. دوس ودور عليه.
+              الجزمة المناسبة ليك موجودة في مصر. دوس ودور عليه.
             </h2>
             <Link
               to="/search"

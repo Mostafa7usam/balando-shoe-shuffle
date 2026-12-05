@@ -146,12 +146,12 @@ function Landing() {
       <main>
         <section className="relative overflow-hidden">
           <div className="mx-auto max-w-6xl px-4 pb-8 pt-4 sm:pb-10 sm:pt-8">
-            <div>
+            <div className="max-w-3xl">
               <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
                 Every shoe store in Egypt.
                 <span className="block text-primary">Filtered by your size.</span>
               </h1>
-              <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{heroSubline}</p>
+              <p className="mt-4 text-lg text-muted-foreground">{heroSubline}</p>
               <HeroSearch lang="en" />
             </div>
           </div>
