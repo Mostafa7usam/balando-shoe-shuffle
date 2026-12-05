@@ -4,7 +4,10 @@ import { useState } from "react";
 import { createServerFn } from "@tanstack/react-start";
 import { ArrowRight, BadgeCheck, SlidersHorizontal, Store, Tag } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
+import { HeroCollage } from "@/components/hero-collage";
+import { HeroSearch } from "@/components/hero-search";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
+import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
 import {
   Carousel,
   CarouselContent,
@@ -15,6 +18,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const getTrending = createServerFn({ method: "GET" }).handler(fetchTrending);
+const getSiteStats = createServerFn({ method: "GET" }).handler(fetchSiteStats);
 
 function mapTrendingProducts(results: TrendingResult[]): TrendingProduct[] {
   const uniqueProducts = new Map<number, TrendingProduct>();
@@ -67,12 +71,17 @@ function TrendingProductImage({ src, title }: { src: string | null; title: strin
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    try {
-      return await getTrending();
-    } catch (error) {
-      console.error("[trending loader]", error);
-      return [];
-    }
+    const [trending, stats] = await Promise.all([
+      getTrending().catch((error) => {
+        console.error("[trending loader]", error);
+        return [] as TrendingResult[];
+      }),
+      getSiteStats().catch((error) => {
+        console.error("[site stats loader]", error);
+        return null;
+      }),
+    ]);
+    return { trending, stats };
   },
   head: () => ({
     meta: [
@@ -108,8 +117,11 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
-  const loaderData = Route.useLoaderData();
-  const loaderProducts = mapTrendingProducts(loaderData);
+  const { trending: loaderTrending, stats } = Route.useLoaderData();
+  const loaderProducts = mapTrendingProducts(loaderTrending);
+  const heroSubline = stats
+    ? `Compare ${roundDownForDisplay(stats.productCount).toLocaleString("en-US")}+ pairs from ${stats.storeCount} Egyptian stores in EGP. Pick your size, then go straight to the store to buy.`
+    : "Compare pairs from Egyptian stores in EGP. Pick your size, then go straight to the store to buy.";
   const {
     data: trendingProducts = [],
     isLoading: isTrendingLoading,
@@ -134,38 +146,16 @@ function Landing() {
 
       <main>
         <section className="relative overflow-hidden">
-          <div className="mx-auto max-w-6xl px-4 pb-8 pt-4 sm:pb-10 sm:pt-8">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-8 pt-4 sm:pb-10 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_400px]">
             <div>
               <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-                Stop scrolling ads.
-                <span className="block text-primary">Start finding shoes.</span>
+                Every shoe store in Egypt.
+                <span className="block text-primary">Filtered by your size.</span>
               </h1>
-              <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-                The name waggado is inspired by the Arabic word <em>وَجَد</em>, meaning “to find.” We
-                bring shoes from stores across Egypt together, filtered by{" "}
-                <strong className="text-foreground">size</strong>,{" "}
-                <strong className="text-foreground">color</strong> and{" "}
-                <strong className="text-foreground">price</strong>. Best fit. Best price. Best
-                provider.
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Link
-                  to="/search"
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-display font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:scale-[1.03]"
-                >
-                  Find your perfect pair
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
+              <p className="mt-4 text-lg text-muted-foreground">{heroSubline}</p>
+              <HeroSearch lang="en" />
             </div>
-            <img
-              src="/hero-footwear.jpg"
-              alt="Colorful sneakers displayed on a shoe wall"
-              width={2000}
-              height={1372}
-              className="mt-6 aspect-[2/1] w-full rounded-3xl object-cover"
-              fetchPriority="high"
-            />
+            <HeroCollage products={trendingProducts} lang="en" />
           </div>
         </section>
 
@@ -316,11 +306,11 @@ function Landing() {
               </p>
             )}
           </div>
-          <div className="mx-auto max-w-3xl px-4 pb-12 pt-4">
+          <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               Frequently asked questions
             </h2>
-            <div className="mt-6 space-y-6">
+            <div className="mt-6 max-w-3xl space-y-6">
               {[
                 [
                   "Does waggado sell shoes?",
@@ -329,6 +319,10 @@ function Landing() {
                 [
                   "How do I know if a product is authentic?",
                   "waggado does not verify product authenticity. Before paying, ask the store about the product's source and return policy.",
+                ],
+                [
+                  "Where does the name waggado come from?",
+                  "waggado is inspired by the Arabic word وَجَد, meaning “to find.” It is built to help you find the right pair at the right price from stores across Egypt.",
                 ],
                 [
                   "Are the prices on the website final?",

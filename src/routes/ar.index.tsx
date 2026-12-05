@@ -1,12 +1,14 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import { ArrowLeft, BadgeCheck, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
-import { normalizeArabicQuery } from "@/lib/arabic-query";
+import { ArrowLeft, BadgeCheck, Footprints, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import { HeroCollage } from "@/components/hero-collage";
+import { HeroSearch } from "@/components/hero-search";
+import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
 
 const getTrending = createServerFn({ method: "GET" }).handler(fetchTrending);
+const getSiteStats = createServerFn({ method: "GET" }).handler(fetchSiteStats);
 
 function mapTrendingProducts(results: TrendingResult[]): TrendingProduct[] {
   const unique = new Map<number, TrendingProduct>();
@@ -34,26 +36,31 @@ function getProductUrl(value: string | null) {
 
 export const Route = createFileRoute("/ar/")({
   loader: async () => {
-    try {
-      return await getTrending();
-    } catch (error) {
-      console.error("[arabic trending loader]", error);
-      return [];
-    }
+    const [trending, stats] = await Promise.all([
+      getTrending().catch((error) => {
+        console.error("[arabic trending loader]", error);
+        return [] as TrendingResult[];
+      }),
+      getSiteStats().catch((error) => {
+        console.error("[arabic site stats loader]", error);
+        return null;
+      }),
+    ]);
+    return { trending, stats };
   },
   head: () => ({
     meta: [
-      { title: "waggado | قارن أسعار الكوتشي والجزم في مصر" },
+      { title: "waggado | قارن أسعار الجزم في مصر" },
       {
         name: "description",
         content:
-          "دوّر على كوتشي وجزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
+          "دوّر على جزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
       },
-      { property: "og:title", content: "waggado | قارن أسعار الكوتشي والجزم في مصر" },
+      { property: "og:title", content: "waggado | قارن أسعار الجزم في مصر" },
       {
         property: "og:description",
         content:
-          "دوّر على كوتشي وجزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
+          "دوّر على جزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
       },
       { property: "og:url", content: "https://waggado.app/ar" },
       { property: "og:type", content: "website" },
@@ -85,10 +92,11 @@ export const Route = createFileRoute("/ar/")({
 });
 
 function ArabicLanding() {
-  const navigate = useNavigate();
-  const [query, setQuery] = useState("");
-  const loaderData = Route.useLoaderData();
-  const loaderProducts = mapTrendingProducts(Array.isArray(loaderData) ? loaderData : []);
+  const { trending: loaderTrending, stats } = Route.useLoaderData();
+  const loaderProducts = mapTrendingProducts(loaderTrending);
+  const heroSubline = stats
+    ? `waggado بيجمعلك أكتر من ${roundDownForDisplay(stats.productCount).toLocaleString("en-US")} جزمة من ${stats.storeCount} متجر مصري في مكان واحد. اختار مقاسك، قارن الأسعار بالجنيه، وكمّل الشراء من المتجر نفسه.`
+    : "waggado بيجمعلك آلاف الأحذية من متاجر مصرية في مكان واحد. اختار مقاسك، قارن الأسعار بالجنيه، وكمّل الشراء من المتجر نفسه.";
   const { data: trendingProducts = [] } = useQuery({
     queryKey: ["homepage-trending-products-ar"],
     queryFn: async () => mapTrendingProducts(await getTrending()),
@@ -105,11 +113,11 @@ function ArabicLanding() {
     ["اسيكس", "/search?q=asics"],
   ];
   const types = [
-    ["كوتشي", "sneaker"],
+    ["جزم رياضية", "sneaker"],
     ["صنادل", "sandal"],
     ["شباشب", "slide"],
     ["بوت", "boot"],
-    ["كوتشي جري", "running"],
+    ["جزم جري", "running"],
     ["كلوج", "clog"],
   ];
 
@@ -130,49 +138,18 @@ function ArabicLanding() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
-          <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.15] text-foreground sm:text-6xl">
-            لاقي الكوتشي اللي يناسبك… بأحسن سعر في مصر
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            waggado بيجمعلك آلاف الأحذية من متاجر مصرية في مكان واحد. قارن الأسعار، واختار المقاس واللون، وبعدين كمّل الشراء من المتجر نفسه.
-          </p>
-          <form
-            role="search"
-            aria-label="البحث عن الأحذية"
-            className="mt-7 flex max-w-2xl gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const normalized = normalizeArabicQuery(query);
-              void navigate({ to: "/search", search: { q: normalized } });
-            }}
-          >
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                aria-label="ابحث عن ماركة أو موديل"
-                placeholder="دوّر على ماركة أو موديل… مثلًا: اديداس سامبا"
-                className="w-full rounded-xl border border-input bg-card py-3.5 pe-4 ps-10 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-              />
+        <section className="bg-gradient-to-b from-primary/10 to-background">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:py-16 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div>
+              <h1 className="font-display text-4xl font-extrabold leading-[1.15] text-foreground sm:text-6xl">
+                لاقي الجزمة اللي تناسبك…
+                <span className="block text-primary">بأحسن سعر في مصر</span>
+              </h1>
+              <p className="mt-5 text-lg leading-8 text-muted-foreground">{heroSubline}</p>
+              <HeroSearch lang="ar" />
             </div>
-            <button
-              type="submit"
-              aria-label="ابحث"
-              className="inline-flex shrink-0 items-center rounded-xl bg-primary px-5 py-3.5 font-bold text-primary-foreground"
-            >
-              دوّر
-            </button>
-          </form>
-          <img
-            src="/hero-footwear.jpg"
-            alt="مجموعة أحذية ملونة"
-            width={2000}
-            height={1372}
-            className="mt-8 aspect-[2/1] w-full rounded-3xl object-cover"
-            fetchPriority="high"
-          />
+            <HeroCollage products={trendingProducts} lang="ar" />
+          </div>
         </section>
 
         <section className="border-y border-border bg-card">
@@ -181,11 +158,11 @@ function ArabicLanding() {
             <div className="mt-5 flex flex-wrap gap-2">
               {brands.map(([label, href]) => (
                 href === "/adidas" ? (
-                  <Link key={label} to="/adidas" className="rounded-full border border-border bg-background px-4 py-2.5 font-semibold hover:border-primary">
+                  <Link key={label} to="/adidas" className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
                     {label}
                   </Link>
                 ) : (
-                  <Link key={label} to="/search" search={{ q: href.split("q=")[1] }} className="rounded-full border border-border bg-background px-4 py-2.5 font-semibold hover:border-primary">
+                  <Link key={label} to="/search" search={{ q: href.split("q=")[1] }} className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
                     {label}
                   </Link>
                 )
@@ -198,7 +175,8 @@ function ArabicLanding() {
           <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">اختار من الأقسام</h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {types.map(([label, term]) => (
-              <Link key={label} to="/search" search={{ q: term }} className="flex min-h-24 items-center justify-center rounded-2xl border border-border bg-card p-4 text-center font-bold text-foreground hover:border-primary">
+              <Link key={label} to="/search" search={{ q: term }} className="group flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-primary/20 bg-accent p-4 text-center font-bold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
+                <Footprints className="h-6 w-6 text-primary group-hover:text-primary-foreground" />
                 {label}
               </Link>
             ))}
@@ -254,7 +232,7 @@ function ArabicLanding() {
               { icon: ShoppingBag, title: "اشتري", text: "اضغط على المنتج وكمّل الشراء من صفحة المتجر مباشرة." },
             ].map((step) => (
               <div key={step.title} className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><step.icon className="h-5 w-5" /></div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><step.icon className="h-5 w-5" /></div>
                 <h3 className="mt-3 font-display text-lg font-bold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">{step.text}</p>
               </div>
@@ -263,9 +241,9 @@ function ArabicLanding() {
         </section>
 
         <section className="border-y border-border bg-card">
-          <div className="mx-auto max-w-3xl px-4 py-12">
+          <div className="mx-auto max-w-6xl px-4 py-12">
             <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">أسئلة شائعة</h2>
-            <div className="mt-6 space-y-6">
+            <div className="mt-6 max-w-3xl space-y-6">
               {[
                 ["هو waggado بيبيع الأحذية؟", "لأ. waggado بيجمّع عروض متاجر مصرية مستقلة عشان تقارن بينها بسهولة. لما تفتح أي منتج بتروح لصفحة المتجر وتشتري منه مباشرة."],
                 ["إزاي أعرف إن المنتج أصلي؟", "waggado مبيتأكدش من أصالة المنتجات. قبل ما تدفع، اسأل المتجر عن مصدر المنتج وسياسة الاسترجاع."],
@@ -284,7 +262,7 @@ function ArabicLanding() {
           <div className="overflow-hidden rounded-3xl bg-primary px-6 py-10 text-center text-primary-foreground shadow-xl shadow-primary/20 sm:py-12">
             <BadgeCheck className="mx-auto h-10 w-10 opacity-80" />
             <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              الكوتشي المناسب ليك موجود في مصر. دوس ودور عليه.
+              الجزمة المناسبة ليك موجودة في مصر. دوس ودور عليه.
             </h2>
             <Link
               to="/search"
