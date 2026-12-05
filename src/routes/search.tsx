@@ -19,21 +19,29 @@ import {
 export const Route = createFileRoute("/search")({
   validateSearch: z.object({
     q: z.string().optional(),
+    size: z
+      .string()
+      .regex(/^\d{2}$/)
+      .optional()
+      .catch(undefined),
   }),
-  loaderDeps: ({ search }) => ({ q: search.q }),
+  loaderDeps: ({ search }) => ({ q: search.q, size: search.size }),
   loader: async ({ deps }) => {
+    const size = deps.size ?? null;
     try {
       return {
         q: deps.q ?? "",
-        productPage: await fetchSearchPage({ q: deps.q ?? "", page: 1 }),
+        size,
+        productPage: await fetchSearchPage({ q: deps.q ?? "", size, page: 1 }),
       };
     } catch (error) {
       console.error("[search loader]", error);
-      return { q: deps.q ?? "", productPage: null };
+      return { q: deps.q ?? "", size, productPage: null };
     }
   },
   head: ({ loaderData }) => {
     const q = loaderData?.q ?? "";
+    const loadedSize = loaderData?.size ?? null;
     const title = q
       ? `${q} shoes in Egypt – waggado`
       : "Shoes in Egypt – Search & Compare Prices | waggado";
@@ -53,7 +61,7 @@ export const Route = createFileRoute("/search")({
         },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        ...(q ? [{ name: "robots", content: "noindex, follow" }] : []),
+        ...(q || loadedSize ? [{ name: "robots", content: "noindex, follow" }] : []),
       ],
       links: [
         { rel: "canonical", href: "https://waggado.app/search" },
@@ -139,10 +147,10 @@ function ProductImage({
 }
 
 function SearchPage() {
-  const { q } = Route.useSearch();
+  const { q, size: urlSize } = Route.useSearch();
   const loaderData = Route.useLoaderData();
   const [search, setSearch] = useState(q ?? "");
-  const [size, setSize] = useState<string | null>(null);
+  const [size, setSize] = useState<string | null>(urlSize ?? null);
   const [colors, setColors] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -151,8 +159,9 @@ function SearchPage() {
 
   useEffect(() => {
     setSearch(q ?? "");
+    setSize(urlSize ?? null);
     setPage(1);
-  }, [q]);
+  }, [q, urlSize]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedSearch(search), 250);
@@ -183,7 +192,7 @@ function SearchPage() {
         page,
       }),
     ...(debouncedSearch === loaderData.q &&
-    size === null &&
+    size === loaderData.size &&
     colors.length === 0 &&
     minPrice === "" &&
     maxPrice === "" &&

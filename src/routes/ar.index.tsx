@@ -1,12 +1,13 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { ArrowLeft, BadgeCheck, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
-import { normalizeArabicQuery } from "@/lib/arabic-query";
+import { HeroSearch } from "@/components/hero-search";
+import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
 
 const getTrending = createServerFn({ method: "GET" }).handler(fetchTrending);
+const getSiteStats = createServerFn({ method: "GET" }).handler(fetchSiteStats);
 
 function mapTrendingProducts(results: TrendingResult[]): TrendingProduct[] {
   const unique = new Map<number, TrendingProduct>();
@@ -34,12 +35,17 @@ function getProductUrl(value: string | null) {
 
 export const Route = createFileRoute("/ar/")({
   loader: async () => {
-    try {
-      return await getTrending();
-    } catch (error) {
-      console.error("[arabic trending loader]", error);
-      return [];
-    }
+    const [trending, stats] = await Promise.all([
+      getTrending().catch((error) => {
+        console.error("[arabic trending loader]", error);
+        return [] as TrendingResult[];
+      }),
+      getSiteStats().catch((error) => {
+        console.error("[arabic site stats loader]", error);
+        return null;
+      }),
+    ]);
+    return { trending, stats };
   },
   head: () => ({
     meta: [
@@ -85,10 +91,11 @@ export const Route = createFileRoute("/ar/")({
 });
 
 function ArabicLanding() {
-  const navigate = useNavigate();
-  const [query, setQuery] = useState("");
-  const loaderData = Route.useLoaderData();
-  const loaderProducts = mapTrendingProducts(Array.isArray(loaderData) ? loaderData : []);
+  const { trending: loaderTrending, stats } = Route.useLoaderData();
+  const loaderProducts = mapTrendingProducts(loaderTrending);
+  const heroSubline = stats
+    ? `waggado بيجمعلك أكتر من ${roundDownForDisplay(stats.productCount).toLocaleString("en-US")} كوتشي وجزمة من ${stats.storeCount} متجر مصري في مكان واحد. اختار مقاسك، قارن الأسعار بالجنيه، وكمّل الشراء من المتجر نفسه.`
+    : "waggado بيجمعلك آلاف الأحذية من متاجر مصرية في مكان واحد. اختار مقاسك، قارن الأسعار بالجنيه، وكمّل الشراء من المتجر نفسه.";
   const { data: trendingProducts = [] } = useQuery({
     queryKey: ["homepage-trending-products-ar"],
     queryFn: async () => mapTrendingProducts(await getTrending()),
@@ -134,45 +141,8 @@ function ArabicLanding() {
           <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.15] text-foreground sm:text-6xl">
             لاقي الكوتشي اللي يناسبك… بأحسن سعر في مصر
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            waggado بيجمعلك آلاف الأحذية من متاجر مصرية في مكان واحد. قارن الأسعار، واختار المقاس واللون، وبعدين كمّل الشراء من المتجر نفسه.
-          </p>
-          <form
-            role="search"
-            aria-label="البحث عن الأحذية"
-            className="mt-7 flex max-w-2xl gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const normalized = normalizeArabicQuery(query);
-              void navigate({ to: "/search", search: { q: normalized } });
-            }}
-          >
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                aria-label="ابحث عن ماركة أو موديل"
-                placeholder="دوّر على ماركة أو موديل… مثلًا: اديداس سامبا"
-                className="w-full rounded-xl border border-input bg-card py-3.5 pe-4 ps-10 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-            </div>
-            <button
-              type="submit"
-              aria-label="ابحث"
-              className="inline-flex shrink-0 items-center rounded-xl bg-primary px-5 py-3.5 font-bold text-primary-foreground"
-            >
-              دوّر
-            </button>
-          </form>
-          <img
-            src="/hero-footwear.jpg"
-            alt="مجموعة أحذية ملونة"
-            width={2000}
-            height={1372}
-            className="mt-8 aspect-[2/1] w-full rounded-3xl object-cover"
-            fetchPriority="high"
-          />
+          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{heroSubline}</p>
+          <HeroSearch lang="ar" />
         </section>
 
         <section className="border-y border-border bg-card">
