@@ -1,7 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import { ArrowLeft, BadgeCheck, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Footprints, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import { HeroCollage } from "@/components/hero-collage";
 import { HeroSearch } from "@/components/hero-search";
 import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
@@ -137,13 +138,17 @@ function ArabicLanding() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
-          <div className="max-w-3xl">
-            <h1 className="font-display text-4xl font-extrabold leading-[1.15] text-foreground sm:text-6xl">
-              لاقي الجزمة اللي تناسبك… بأحسن سعر في مصر
-            </h1>
-            <p className="mt-5 text-lg leading-8 text-muted-foreground">{heroSubline}</p>
-            <HeroSearch lang="ar" />
+        <section className="bg-gradient-to-b from-primary/10 to-background">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:py-16 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div>
+              <h1 className="font-display text-4xl font-extrabold leading-[1.15] text-foreground sm:text-6xl">
+                لاقي الجزمة اللي تناسبك…
+                <span className="block text-primary">بأحسن سعر في مصر</span>
+              </h1>
+              <p className="mt-5 text-lg leading-8 text-muted-foreground">{heroSubline}</p>
+              <HeroSearch lang="ar" />
+            </div>
+            <HeroCollage products={trendingProducts} lang="ar" />
           </div>
         </section>
 
@@ -153,11 +158,11 @@ function ArabicLanding() {
             <div className="mt-5 flex flex-wrap gap-2">
               {brands.map(([label, href]) => (
                 href === "/adidas" ? (
-                  <Link key={label} to="/adidas" className="rounded-full border border-border bg-background px-4 py-2.5 font-semibold hover:border-primary">
+                  <Link key={label} to="/adidas" className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
                     {label}
                   </Link>
                 ) : (
-                  <Link key={label} to="/search" search={{ q: href.split("q=")[1] }} className="rounded-full border border-border bg-background px-4 py-2.5 font-semibold hover:border-primary">
+                  <Link key={label} to="/search" search={{ q: href.split("q=")[1] }} className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
                     {label}
                   </Link>
                 )
@@ -170,7 +175,8 @@ function ArabicLanding() {
           <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">اختار من الأقسام</h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {types.map(([label, term]) => (
-              <Link key={label} to="/search" search={{ q: term }} className="flex min-h-24 items-center justify-center rounded-2xl border border-border bg-card p-4 text-center font-bold text-foreground hover:border-primary">
+              <Link key={label} to="/search" search={{ q: term }} className="group flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-primary/20 bg-accent p-4 text-center font-bold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
+                <Footprints className="h-6 w-6 text-primary group-hover:text-primary-foreground" />
                 {label}
               </Link>
             ))}
@@ -226,7 +232,7 @@ function ArabicLanding() {
               { icon: ShoppingBag, title: "اشتري", text: "اضغط على المنتج وكمّل الشراء من صفحة المتجر مباشرة." },
             ].map((step) => (
               <div key={step.title} className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><step.icon className="h-5 w-5" /></div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><step.icon className="h-5 w-5" /></div>
                 <h3 className="mt-3 font-display text-lg font-bold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">{step.text}</p>
               </div>
@@ -235,9 +241,9 @@ function ArabicLanding() {
         </section>
 
         <section className="border-y border-border bg-card">
-          <div className="mx-auto max-w-3xl px-4 py-12">
+          <div className="mx-auto max-w-6xl px-4 py-12">
             <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">أسئلة شائعة</h2>
-            <div className="mt-6 space-y-6">
+            <div className="mt-6 max-w-3xl space-y-6">
               {[
                 ["هو waggado بيبيع الأحذية؟", "لأ. waggado بيجمّع عروض متاجر مصرية مستقلة عشان تقارن بينها بسهولة. لما تفتح أي منتج بتروح لصفحة المتجر وتشتري منه مباشرة."],
                 ["إزاي أعرف إن المنتج أصلي؟", "waggado مبيتأكدش من أصالة المنتجات. قبل ما تدفع، اسأل المتجر عن مصدر المنتج وسياسة الاسترجاع."],

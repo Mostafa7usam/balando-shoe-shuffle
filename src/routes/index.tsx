@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createServerFn } from "@tanstack/react-start";
 import { ArrowRight, BadgeCheck, SlidersHorizontal, Store, Tag } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
+import { HeroCollage } from "@/components/hero-collage";
 import { HeroSearch } from "@/components/hero-search";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
 import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
@@ -145,8 +146,8 @@ function Landing() {
 
       <main>
         <section className="relative overflow-hidden">
-          <div className="mx-auto max-w-6xl px-4 pb-8 pt-4 sm:pb-10 sm:pt-8">
-            <div className="max-w-3xl">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-8 pt-4 sm:pb-10 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div>
               <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
                 Every shoe store in Egypt.
                 <span className="block text-primary">Filtered by your size.</span>
@@ -154,6 +155,7 @@ function Landing() {
               <p className="mt-4 text-lg text-muted-foreground">{heroSubline}</p>
               <HeroSearch lang="en" />
             </div>
+            <HeroCollage products={trendingProducts} lang="en" />
           </div>
         </section>
 
@@ -304,11 +306,11 @@ function Landing() {
               </p>
             )}
           </div>
-          <div className="mx-auto max-w-3xl px-4 pb-12 pt-4">
+          <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               Frequently asked questions
             </h2>
-            <div className="mt-6 space-y-6">
+            <div className="mt-6 max-w-3xl space-y-6">
               {[
                 [
                   "Does waggado sell shoes?",
