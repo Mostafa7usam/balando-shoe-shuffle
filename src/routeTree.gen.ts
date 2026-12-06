@@ -11,8 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdidasRouteImport } from './routes/adidas'
+import { Route as AsicsRouteImport } from './routes/asics'
+import { Route as NewBalanceRouteImport } from './routes/new-balance'
+import { Route as NikeRouteImport } from './routes/nike'
+import { Route as OnRunningRouteImport } from './routes/on-running'
+import { Route as PumaRouteImport } from './routes/puma'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SkechersRouteImport } from './routes/skechers'
 import { Route as ArIndexRouteImport } from './routes/ar.index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -25,6 +31,31 @@ const AdidasRoute = AdidasRouteImport.update({
   path: '/adidas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AsicsRoute = AsicsRouteImport.update({
+  id: '/asics',
+  path: '/asics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewBalanceRoute = NewBalanceRouteImport.update({
+  id: '/new-balance',
+  path: '/new-balance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NikeRoute = NikeRouteImport.update({
+  id: '/nike',
+  path: '/nike',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnRunningRoute = OnRunningRouteImport.update({
+  id: '/on-running',
+  path: '/on-running',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PumaRoute = PumaRouteImport.update({
+  id: '/puma',
+  path: '/puma',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -33,6 +64,11 @@ const SearchRoute = SearchRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkechersRoute = SkechersRouteImport.update({
+  id: '/skechers',
+  path: '/skechers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArIndexRoute = ArIndexRouteImport.update({
@@ -44,38 +80,96 @@ const ArIndexRoute = ArIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/adidas': typeof AdidasRoute
+  '/asics': typeof AsicsRoute
+  '/new-balance': typeof NewBalanceRoute
+  '/nike': typeof NikeRoute
+  '/on-running': typeof OnRunningRoute
+  '/puma': typeof PumaRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skechers': typeof SkechersRoute
   '/ar/': typeof ArIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/adidas': typeof AdidasRoute
+  '/asics': typeof AsicsRoute
+  '/new-balance': typeof NewBalanceRoute
+  '/nike': typeof NikeRoute
+  '/on-running': typeof OnRunningRoute
+  '/puma': typeof PumaRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skechers': typeof SkechersRoute
   '/ar': typeof ArIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/adidas': typeof AdidasRoute
+  '/asics': typeof AsicsRoute
+  '/new-balance': typeof NewBalanceRoute
+  '/nike': typeof NikeRoute
+  '/on-running': typeof OnRunningRoute
+  '/puma': typeof PumaRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skechers': typeof SkechersRoute
   '/ar/': typeof ArIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/adidas' | '/search' | '/sitemap.xml' | '/ar/'
+  fullPaths:
+    | '/'
+    | '/adidas'
+    | '/asics'
+    | '/new-balance'
+    | '/nike'
+    | '/on-running'
+    | '/puma'
+    | '/search'
+    | '/sitemap.xml'
+    | '/skechers'
+    | '/ar/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/adidas' | '/search' | '/sitemap.xml' | '/ar'
-  id: '__root__' | '/' | '/adidas' | '/search' | '/sitemap.xml' | '/ar/'
+  to:
+    | '/'
+    | '/adidas'
+    | '/asics'
+    | '/new-balance'
+    | '/nike'
+    | '/on-running'
+    | '/puma'
+    | '/search'
+    | '/sitemap.xml'
+    | '/skechers'
+    | '/ar'
+  id:
+    | '__root__'
+    | '/'
+    | '/adidas'
+    | '/asics'
+    | '/new-balance'
+    | '/nike'
+    | '/on-running'
+    | '/puma'
+    | '/search'
+    | '/sitemap.xml'
+    | '/skechers'
+    | '/ar/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdidasRoute: typeof AdidasRoute
+  AsicsRoute: typeof AsicsRoute
+  NewBalanceRoute: typeof NewBalanceRoute
+  NikeRoute: typeof NikeRoute
+  OnRunningRoute: typeof OnRunningRoute
+  PumaRoute: typeof PumaRoute
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SkechersRoute: typeof SkechersRoute
   ArIndexRoute: typeof ArIndexRoute
 }
 
@@ -95,6 +189,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdidasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/asics': {
+      id: '/asics'
+      path: '/asics'
+      fullPath: '/asics'
+      preLoaderRoute: typeof AsicsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-balance': {
+      id: '/new-balance'
+      path: '/new-balance'
+      fullPath: '/new-balance'
+      preLoaderRoute: typeof NewBalanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nike': {
+      id: '/nike'
+      path: '/nike'
+      fullPath: '/nike'
+      preLoaderRoute: typeof NikeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/on-running': {
+      id: '/on-running'
+      path: '/on-running'
+      fullPath: '/on-running'
+      preLoaderRoute: typeof OnRunningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/puma': {
+      id: '/puma'
+      path: '/puma'
+      fullPath: '/puma'
+      preLoaderRoute: typeof PumaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search': {
       id: '/search'
       path: '/search'
@@ -107,6 +236,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/skechers': {
+      id: '/skechers'
+      path: '/skechers'
+      fullPath: '/skechers'
+      preLoaderRoute: typeof SkechersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ar/': {
@@ -122,8 +258,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdidasRoute: AdidasRoute,
+  AsicsRoute: AsicsRoute,
+  NewBalanceRoute: NewBalanceRoute,
+  NikeRoute: NikeRoute,
+  OnRunningRoute: OnRunningRoute,
+  PumaRoute: PumaRoute,
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SkechersRoute: SkechersRoute,
   ArIndexRoute: ArIndexRoute,
 }
 export const routeTree = rootRouteImport
