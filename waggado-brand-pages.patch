@@ -1,0 +1,2310 @@
+From 56a811406e641be07e4118b5509f5f0c8606bf24 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 06:10:09 +0200
+Subject: [PATCH] Add brand price-guide pages for Nike, New Balance, Puma,
+ Skechers, On and Asics
+
+- Generalise the Adidas page into a shared brand page (src/lib/brands.ts,
+  src/lib/brand-data.ts, src/components/brand-page.tsx); /adidas keeps its URL.
+- New indexable routes: /nike, /new-balance, /puma, /skechers, /on-running, /asics,
+  added to the sitemap automatically.
+- Each page: live listing/store counts (rounded down), price range, model price
+  table, FAQ (with FAQPage schema), seller logo + name on every product.
+- Internal links: Brands menu in the header, brand chips on EN and AR homepages,
+  brand links in a shared footer, "compare other brands" on each brand page.
+- /search now matches every word in any order ("nike air force").
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LBYgFjw4ceRg1wpjeMeY8g
+---
+ src/components/brand-page.tsx    | 449 ++++++++++++++++++++
+ src/components/category-menu.tsx |  11 +-
+ src/components/site-footer.tsx   |  39 ++
+ src/lib/brand-data.ts            | 294 ++++++++++++++
+ src/lib/brands.ts                | 146 +++++++
+ src/lib/search-products.ts       |   5 +-
+ src/routeTree.gen.ts             | 148 ++++++-
+ src/routes/adidas.tsx            | 675 +------------------------------
+ src/routes/ar.index.tsx          |  22 +-
+ src/routes/asics.tsx             |  19 +
+ src/routes/index.tsx             |  33 +-
+ src/routes/new-balance.tsx       |  21 +
+ src/routes/nike.tsx              |  19 +
+ src/routes/on-running.tsx        |  21 +
+ src/routes/puma.tsx              |  19 +
+ src/routes/skechers.tsx          |  19 +
+ src/test/brand-data.test.ts      |  70 ++++
+ 17 files changed, 1307 insertions(+), 703 deletions(-)
+ create mode 100644 src/components/brand-page.tsx
+ create mode 100644 src/components/site-footer.tsx
+ create mode 100644 src/lib/brand-data.ts
+ create mode 100644 src/lib/brands.ts
+ create mode 100644 src/routes/asics.tsx
+ create mode 100644 src/routes/new-balance.tsx
+ create mode 100644 src/routes/nike.tsx
+ create mode 100644 src/routes/on-running.tsx
+ create mode 100644 src/routes/puma.tsx
+ create mode 100644 src/routes/skechers.tsx
+ create mode 100644 src/test/brand-data.test.ts
+
+diff --git a/src/components/brand-page.tsx b/src/components/brand-page.tsx
+new file mode 100644
+index 0000000..8e35df0
+--- /dev/null
++++ b/src/components/brand-page.tsx
+@@ -0,0 +1,449 @@
++import { Link } from "@tanstack/react-router";
++import { useState } from "react";
++import { ArrowRight } from "lucide-react";
++import { SiteHeader } from "@/components/site-header";
++import { SiteFooter } from "@/components/site-footer";
++import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++import { BRANDS, type BrandConfig } from "@/lib/brands";
++import { getProductUrl, type BrandLoadResult } from "@/lib/brand-data";
++import { roundDownForDisplay } from "@/lib/site-stats";
++
++const SITE_URL = "https://waggado.app";
++
++function disclaimer(brand: BrandConfig) {
++  return `Listings come from independent online stores. waggado is a search tool: we don’t sell these products, we don’t verify that they are authentic, and prices and stock can change. We aren’t affiliated with ${brand.name}.`;
++}
++
++function formatNumber(value: number) {
++  return value.toLocaleString("en-US");
++}
++
++function formatCount(value: number) {
++  // Counts are rounded down so the page never overstates what is listed.
++  const rounded = roundDownForDisplay(value);
++  return rounded < value ? `${formatNumber(rounded)}+` : formatNumber(value);
++}
++
++function formatPrice(value: number) {
++  return Math.round(value).toLocaleString("en-US");
++}
++
++function formatEGP(value: number) {
++  return `EGP ${formatPrice(value)}`;
++}
++
++function brandLabel(brand: BrandConfig) {
++  return brand.slug === "on-running" ? "On running" : brand.name;
++}
++
++export function buildBrandHead(brand: BrandConfig, loaderData: BrandLoadResult | undefined) {
++  const url = `${SITE_URL}${brand.path}`;
++  const label = brandLabel(brand);
++  const exampleModels = brand.models
++    .slice(0, 3)
++    .map((model) => model.name)
++    .join(", ");
++  let title = `${label} Shoes in Egypt — Compare Prices | waggado`;
++  let description = `Compare ${label} shoe prices from independent stores in Egypt. ${exampleModels} and more, in EGP.`;
++  let total = 0;
++
++  if (loaderData?.ok) {
++    total = loaderData.totalListings;
++    const count = formatCount(loaderData.totalListings);
++    title = `${label} Shoes in Egypt — Compare ${count} Listings | waggado`;
++    description = `Compare ${count} ${label} shoe listings from ${formatNumber(loaderData.sellerCount)} independent stores in Egypt. Most priced between EGP ${formatPrice(loaderData.p10)} and EGP ${formatPrice(loaderData.p90)}. ${exampleModels} and more.`;
++  }
++
++  const faq = loaderData?.ok
++    ? [
++        {
++          q: `How much do ${label} shoes cost in Egypt?`,
++          a: `Most ${label} listings on waggado are priced between EGP ${formatPrice(loaderData.p10)} and EGP ${formatPrice(loaderData.p90)}, with a typical price of EGP ${formatPrice(loaderData.median)}.`,
++        },
++        {
++          q: `Where can I buy ${label} shoes in Egypt?`,
++          a: `waggado lists ${label} shoes from ${formatNumber(loaderData.sellerCount)} independent online stores in Egypt. Each listing links to the seller’s own store, where you order directly.`,
++        },
++        {
++          q: `Does waggado sell ${label} shoes?`,
++          a: "No. waggado compares listings; links take you to the seller’s own online store.",
++        },
++      ]
++    : [];
++
++  const structuredData = {
++    "@context": "https://schema.org",
++    "@graph": [
++      {
++        "@type": "CollectionPage",
++        name: title,
++        url,
++        description,
++        inLanguage: "en",
++        numberOfItems: total,
++        about: { "@type": "Brand", name: brand.name },
++      },
++      {
++        "@type": "BreadcrumbList",
++        itemListElement: [
++          { "@type": "ListItem", position: 1, name: "waggado", item: SITE_URL },
++          { "@type": "ListItem", position: 2, name: `${label} shoes`, item: url },
++        ],
++      },
++      ...(faq.length > 0
++        ? [
++            {
++              "@type": "FAQPage",
++              mainEntity: faq.map(({ q, a }) => ({
++                "@type": "Question",
++                name: q,
++                acceptedAnswer: { "@type": "Answer", text: a },
++              })),
++            },
++          ]
++        : []),
++    ],
++  };
++
++  return {
++    meta: [
++      { title },
++      { name: "description", content: description },
++      { property: "og:title", content: title },
++      { property: "og:description", content: description },
++      { property: "og:url", content: url },
++      { name: "twitter:card", content: "summary_large_image" },
++      { property: "og:type", content: "website" },
++    ],
++    links: [{ rel: "canonical", href: url }],
++    scripts: [
++      {
++        type: "application/ld+json",
++        children: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
++      },
++    ],
++  };
++}
++
++function ProductImage({
++  src,
++  title,
++  loading,
++}: {
++  src: string;
++  title: string;
++  loading: "eager" | "lazy";
++}) {
++  const [hasError, setHasError] = useState(false);
++
++  if (hasError) {
++    return (
++      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
++        Image unavailable
++      </div>
++    );
++  }
++
++  return (
++    <img
++      src={src}
++      alt={title}
++      loading={loading}
++      decoding="async"
++      onError={() => setHasError(true)}
++      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
++    />
++  );
++}
++
++export function BrandPage({ brand, data }: { brand: BrandConfig; data: BrandLoadResult }) {
++  const label = brandLabel(brand);
++  const isAvailable = data.ok;
++  const products = isAvailable ? data.products : [];
++  const totalListings = isAvailable ? data.totalListings : 0;
++  const sellerCount = isAvailable ? data.sellerCount : 0;
++  const models = isAvailable ? data.models : [];
++  const p10 = isAvailable ? formatEGP(data.p10) : "—";
++  const p90 = isAvailable ? formatEGP(data.p90) : "—";
++  const typicalPrice = isAvailable ? formatEGP(data.median) : "—";
++  const topModels = models.slice(0, 3);
++  const otherBrands = BRANDS.filter((other) => other.slug !== brand.slug);
++
++  return (
++    <div className="min-h-screen bg-background">
++      <SiteHeader
++        rightContent={
++          <p className="text-sm font-semibold text-muted-foreground">
++            {formatCount(totalListings)} {label} shoes{" "}
++            <span className="text-foreground">from {formatNumber(sellerCount)} stores</span>
++          </p>
++        }
++      />
++
++      <main className="mx-auto max-w-6xl px-4 py-8">
++        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
++          <Link to="/" className="hover:text-primary">
++            waggado
++          </Link>{" "}
++          / <span className="text-foreground">{label} shoes</span>
++        </nav>
++
++        <section className="mt-4">
++          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
++            {label} shoes in Egypt
++          </p>
++          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
++            {label} shoes in Egypt: compare prices
++          </h1>
++          <p className="mt-3 max-w-2xl text-muted-foreground">
++            {isAvailable
++              ? `Compare ${formatCount(totalListings)} ${label} listings from ${formatNumber(sellerCount)} independent stores in Egypt. Most are priced between ${p10} and ${p90}, with a typical price of ${typicalPrice}. Pick your size, compare prices in EGP, and buy directly from the store.`
++              : `${label} pricing data is temporarily unavailable.`}
++          </p>
++          <p className="mt-2 max-w-3xl text-xs text-muted-foreground">{disclaimer(brand)}</p>
++        </section>
++
++        {models.length > 0 && (
++          <nav aria-label={`Shop ${label} by model`} className="mt-7">
++            <h2 className="mb-3 font-display text-xl font-bold text-foreground">Shop by model</h2>
++            <div className="flex flex-wrap gap-2">
++              {models.map(({ name, term, listings }) => (
++                <Link
++                  key={name}
++                  to="/search"
++                  search={{ q: `${brand.searchTerm} ${term}` }}
++                  className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
++                >
++                  {name} <span className="text-muted-foreground">({formatNumber(listings)})</span>
++                </Link>
++              ))}
++            </div>
++          </nav>
++        )}
++
++        <section className="mt-10">
++          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
++            <div>
++              <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
++                Featured {label} shoes
++              </h2>
++              <p className="mt-1 text-sm text-muted-foreground">
++                Sold by independent online stores in Egypt. The cheapest store is shown first.
++              </p>
++            </div>
++            <p className="text-sm text-muted-foreground">
++              Showing {formatNumber(products.length)} of {formatCount(totalListings)} listings
++            </p>
++          </div>
++
++          {!isAvailable || products.length === 0 ? (
++            <p className="rounded-2xl border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
++              {label} shoes are temporarily unavailable. Please try again later.
++            </p>
++          ) : (
++            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
++              {products.map((product, index) => {
++                const productUrl = getProductUrl(product.cheapestOffer.productUrl);
++                const storeName = product.cheapestOffer.storeName;
++                const storeInitial = Array.from(storeName)[0]?.toUpperCase() ?? "W";
++                const additionalStores = product.stores
++                  .filter((store) => store.storeName !== storeName)
++                  .slice(0, 3)
++                  .map((store) => store.storeName);
++
++                return (
++                  <article
++                    key={product.key}
++                    className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
++                  >
++                    <a
++                      href={productUrl ?? undefined}
++                      target="_blank"
++                      rel="nofollow noopener noreferrer"
++                      aria-label={`View ${product.title} at ${storeName}`}
++                      className={productUrl ? "cursor-pointer" : "cursor-default"}
++                    >
++                      <div className="aspect-square overflow-hidden bg-muted">
++                        <ProductImage
++                          src={product.cheapestOffer.imageUrl}
++                          title={product.title}
++                          loading={index < 4 ? "eager" : "lazy"}
++                        />
++                      </div>
++                    </a>
++                    <div className="p-4">
++                      <div className="mb-3 flex items-center gap-2">
++                        <Avatar className="h-8 w-8 border border-border">
++                          <AvatarImage
++                            src={product.cheapestOffer.profilePicUrl ?? undefined}
++                            alt={`${storeName} logo`}
++                          />
++                          <AvatarFallback className="text-xs">{storeInitial}</AvatarFallback>
++                        </Avatar>
++                        <p className="line-clamp-1 text-sm text-muted-foreground">
++                          Sold by <span className="font-semibold text-foreground">{storeName}</span>
++                        </p>
++                      </div>
++                      <h3 className="line-clamp-2 min-h-12 font-display font-bold text-foreground">
++                        {product.title}
++                      </h3>
++                      <p className="mt-1 font-semibold text-primary">
++                        {product.minPrice === product.maxPrice
++                          ? formatEGP(product.minPrice)
++                          : `${formatEGP(product.minPrice)}–${formatEGP(product.maxPrice)}`}
++                      </p>
++                      {product.stores.length > 1 && (
++                        <p className="mt-1 text-sm text-muted-foreground">
++                          {formatNumber(product.stores.length)} stores
++                        </p>
++                      )}
++                      {additionalStores.length > 0 && (
++                        <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
++                          Also at: {additionalStores.join(", ")}
++                        </p>
++                      )}
++                      {productUrl && (
++                        <a
++                          href={productUrl}
++                          target="_blank"
++                          rel="nofollow noopener noreferrer"
++                          className="mt-3 block text-sm font-semibold text-primary"
++                        >
++                          View at {storeName} →
++                        </a>
++                      )}
++                    </div>
++                  </article>
++                );
++              })}
++            </div>
++          )}
++        </section>
++
++        {models.length > 0 && (
++          <section className="mt-12">
++            <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
++              {label} price guide in Egypt
++            </h2>
++            <div className="overflow-x-auto rounded-2xl border border-border">
++              <table className="w-full min-w-[32rem] text-left text-sm">
++                <thead className="bg-muted text-foreground">
++                  <tr>
++                    <th scope="col" className="px-4 py-3 font-semibold">
++                      Model
++                    </th>
++                    <th scope="col" className="px-4 py-3 font-semibold">
++                      Listings
++                    </th>
++                    <th scope="col" className="px-4 py-3 font-semibold">
++                      Typical price
++                    </th>
++                  </tr>
++                </thead>
++                <tbody>
++                  {models.map((model) => (
++                    <tr key={model.name} className="border-t border-border">
++                      <th scope="row" className="px-4 py-3 font-medium text-foreground">
++                        {label} {model.name}
++                      </th>
++                      <td className="px-4 py-3 text-muted-foreground">
++                        {formatNumber(model.listings)}
++                      </td>
++                      <td className="px-4 py-3 text-muted-foreground">
++                        {model.medianPrice === null ? "—" : formatEGP(model.medianPrice)}
++                      </td>
++                    </tr>
++                  ))}
++                </tbody>
++              </table>
++            </div>
++            <p className="mt-2 text-xs text-muted-foreground">
++              Typical price is the median listed price across stores, updated hourly from live
++              listings.
++            </p>
++          </section>
++        )}
++
++        <section className="mt-12">
++          <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
++            Questions about {label} shoes in Egypt
++          </h2>
++          <div className="space-y-5">
++            <div>
++              <h3 className="font-display text-lg font-bold text-foreground">
++                How much do {label} shoes cost in Egypt?
++              </h3>
++              <p className="mt-1 text-muted-foreground">
++                Most listings are between {p10} and {p90}, with a typical price of {typicalPrice}.
++              </p>
++            </div>
++            <div>
++              <h3 className="font-display text-lg font-bold text-foreground">
++                Which {label} models are listed most?
++              </h3>
++              <p className="mt-1 text-muted-foreground">
++                {topModels.length > 0
++                  ? topModels
++                      .map((model) => `${model.name} (${formatNumber(model.listings)})`)
++                      .join(", ") + "."
++                  : "Model listing data is temporarily unavailable."}
++              </p>
++            </div>
++            <div>
++              <h3 className="font-display text-lg font-bold text-foreground">
++                Where can I buy {label} shoes in Egypt?
++              </h3>
++              <p className="mt-1 text-muted-foreground">
++                waggado lists {label} shoes from {formatNumber(sellerCount)} independent online
++                stores in Egypt. Each listing shows the store’s name and logo and links to the
++                store, where you order directly.
++              </p>
++            </div>
++            <div>
++              <h3 className="font-display text-lg font-bold text-foreground">
++                Are these shoes authentic?
++              </h3>
++              <p className="mt-1 text-muted-foreground">
++                waggado doesn’t verify authenticity. Ask the seller about the shoes’ origin and
++                return policy before buying.
++              </p>
++            </div>
++          </div>
++        </section>
++
++        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5">
++          <p className="text-sm text-muted-foreground">
++            Looking for a specific size, color, or price? Filter all {label} listings.
++          </p>
++          <Link
++            to="/search"
++            search={{ q: brand.searchTerm }}
++            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
++          >
++            Filter {label} shoes
++            <ArrowRight className="h-4 w-4" />
++          </Link>
++        </section>
++
++        <nav aria-label="Other brands" className="mt-10">
++          <h2 className="mb-3 font-display text-xl font-bold text-foreground">
++            Compare other brands
++          </h2>
++          <div className="flex flex-wrap gap-2">
++            {otherBrands.map((other) => (
++              <Link
++                key={other.slug}
++                to={other.path}
++                className="rounded-full border border-primary/30 bg-accent px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
++              >
++                {brandLabel(other)} shoes
++              </Link>
++            ))}
++          </div>
++        </nav>
++      </main>
++
++      <SiteFooter />
++    </div>
++  );
++}
+diff --git a/src/components/category-menu.tsx b/src/components/category-menu.tsx
+index 6cfab97..b899e55 100644
+--- a/src/components/category-menu.tsx
++++ b/src/components/category-menu.tsx
+@@ -6,18 +6,21 @@ import {
+   DropdownMenuItem,
+   DropdownMenuTrigger,
+ } from "@/components/ui/dropdown-menu";
++import { BRANDS } from "@/lib/brands";
+ 
+ export function CategoryMenu() {
+   return (
+     <DropdownMenu>
+       <DropdownMenuTrigger className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent">
+-        Categories
++        Brands
+         <ChevronDown className="h-4 w-4" />
+       </DropdownMenuTrigger>
+       <DropdownMenuContent align="end">
+-        <DropdownMenuItem asChild>
+-          <Link to="/adidas">Adidas</Link>
+-        </DropdownMenuItem>
++        {BRANDS.map((brand) => (
++          <DropdownMenuItem key={brand.slug} asChild>
++            <Link to={brand.path}>{brand.slug === "on-running" ? "On running" : brand.name}</Link>
++          </DropdownMenuItem>
++        ))}
+       </DropdownMenuContent>
+     </DropdownMenu>
+   );
+diff --git a/src/components/site-footer.tsx b/src/components/site-footer.tsx
+new file mode 100644
+index 0000000..3f97d0f
+--- /dev/null
++++ b/src/components/site-footer.tsx
+@@ -0,0 +1,39 @@
++import { Link } from "@tanstack/react-router";
++import { BRANDS } from "@/lib/brands";
++
++export function SiteFooter() {
++  return (
++    <footer className="mt-12 border-t border-border bg-card">
++      <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground">
++        <nav aria-label="Shoe brands">
++          <p className="mb-3 font-display font-bold text-foreground">
++            Compare shoe prices by brand
++          </p>
++          <ul className="flex flex-wrap gap-x-5 gap-y-2">
++            {BRANDS.map((brand) => (
++              <li key={brand.slug}>
++                <Link to={brand.path} className="hover:text-primary hover:underline">
++                  {brand.slug === "on-running" ? "On running" : brand.name} shoes in Egypt
++                </Link>
++              </li>
++            ))}
++          </ul>
++        </nav>
++        <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-border pt-5 text-center sm:flex-row sm:text-left">
++          <p>
++            <span className="font-display font-extrabold text-foreground">waggado</span> — find your
++            perfect fit, Egypt 🇪🇬
++          </p>
++          <div className="flex gap-4">
++            <Link to="/ar" className="font-semibold text-primary hover:underline">
++              العربية
++            </Link>
++            <Link to="/search" className="font-semibold text-primary hover:underline">
++              Search all shoes →
++            </Link>
++          </div>
++        </div>
++      </div>
++    </footer>
++  );
++}
+diff --git a/src/lib/brand-data.ts b/src/lib/brand-data.ts
+new file mode 100644
+index 0000000..77f4300
+--- /dev/null
++++ b/src/lib/brand-data.ts
+@@ -0,0 +1,294 @@
++import { supabase } from "@/integrations/supabase/client";
++import { getBrand, type BrandConfig, type BrandModel } from "@/lib/brands";
++
++const FEATURED_PRODUCT_COUNT = 24;
++const PAGE_SIZE = 1000;
++const MAX_PAGES = 8;
++const CACHE_DURATION_MS = 60 * 60 * 1000;
++const ADULT_SIZE_MIN = 36;
++const ADULT_SIZE_MAX = 48;
++
++export type ProductRow = {
++  id: string | number;
++  product_title: string;
++  price: number | string | null;
++  product_image_src: string | null;
++  product_url: string | null;
++  sizes: string[] | null;
++  display_name: string | null;
++  profile_pic_url: string | null;
++};
++
++export type StoreOffer = {
++  storeName: string;
++  productUrl: string | null;
++  imageUrl: string;
++  profilePicUrl: string | null;
++  price: number;
++};
++
++export type FeaturedProduct = {
++  key: string;
++  title: string;
++  minPrice: number;
++  maxPrice: number;
++  stores: StoreOffer[];
++  cheapestOffer: StoreOffer;
++};
++
++export type ModelStats = {
++  name: string;
++  term: string;
++  listings: number;
++  medianPrice: number | null;
++};
++
++export type BrandData = {
++  ok: true;
++  totalListings: number;
++  sellerCount: number;
++  p10: number;
++  p90: number;
++  median: number;
++  models: ModelStats[];
++  products: FeaturedProduct[];
++};
++
++export type BrandLoadResult = BrandData | { ok: false };
++
++const brandCache = new Map<string, { expiresAt: number; data: BrandData }>();
++
++// eslint-disable-next-line @typescript-eslint/no-explicit-any
++function applyBaseFilters(q: any, match: string) {
++  return q
++    .eq("footwear", true)
++    .ilike("product_title", `%${match}%`)
++    .not("product_title", "ilike", "%replica%")
++    .not("product_title", "ilike", "%kids%")
++    .not("product_image_src", "is", null)
++    .neq("product_image_src", "")
++    .or("product_description.is.null,product_description.not.ilike.%replica%");
++}
++
++function parsePrice(value: number | string | null) {
++  const parsed = Number(String(value ?? "").replace(/[^0-9.]/g, ""));
++  return parsed > 0 ? parsed : null;
++}
++
++function getStoreName(value: string | null) {
++  if (!value) return null;
++
++  try {
++    const hostname = new URL(value).hostname.toLowerCase().replace(/^www\./, "");
++    if (hostname.endsWith(".myshopify.com")) {
++      return hostname.slice(0, -".myshopify.com".length);
++    }
++    return hostname || null;
++  } catch {
++    return null;
++  }
++}
++
++export function getProductUrl(value: string | null) {
++  if (!value) return null;
++
++  try {
++    const url = new URL(value);
++    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
++    if (url.protocol === "http:") url.protocol = "https:";
++    return url.href;
++  } catch {
++    return null;
++  }
++}
++
++function hasAdultSize(sizes: string[] | null) {
++  return (sizes ?? []).some((size) => {
++    const parsed = Number.parseFloat(size);
++    return parsed >= ADULT_SIZE_MIN && parsed <= ADULT_SIZE_MAX;
++  });
++}
++
++function median(values: number[]) {
++  if (values.length === 0) return null;
++  const sorted = [...values].sort((a, b) => a - b);
++  const middle = Math.floor(sorted.length / 2);
++  const middleValue = sorted[middle];
++  if (middleValue === undefined) return null;
++  if (sorted.length % 2 !== 0) return middleValue;
++  const lowerValue = sorted[middle - 1];
++  return lowerValue === undefined ? null : (lowerValue + middleValue) / 2;
++}
++
++function percentile(values: number[], fraction: number) {
++  const sorted = [...values].sort((a, b) => a - b);
++  if (sorted.length === 0) return 0;
++  const position = (sorted.length - 1) * fraction;
++  const lowerIndex = Math.floor(position);
++  const upperIndex = Math.ceil(position);
++  const interpolation = position - lowerIndex;
++  const lowerValue = sorted[lowerIndex] ?? 0;
++  const upperValue = sorted[upperIndex] ?? lowerValue;
++  return lowerValue + (upperValue - lowerValue) * interpolation;
++}
++
++function groupFeaturedProducts(
++  rows: ProductRow[],
++  modelsConfig: readonly BrandModel[],
++): FeaturedProduct[] {
++  const groups = new Map<
++    string,
++    { title: string; offers: StoreOffer[]; prices: number[]; hasAdultImageListing: boolean }
++  >();
++
++  for (const row of rows) {
++    const title = row.product_title.trim().replace(/\s+/g, " ");
++    const key = title.toLowerCase();
++    if (!key) continue;
++
++    const group = groups.get(key) ?? {
++      title,
++      offers: [],
++      prices: [],
++      hasAdultImageListing: false,
++    };
++    const price = parsePrice(row.price);
++    const storeName = getStoreName(row.product_url);
++    if (price !== null) group.prices.push(price);
++    if (price !== null && storeName) {
++      group.offers.push({
++        storeName,
++        productUrl: row.product_url,
++        imageUrl: row.product_image_src ?? "",
++        profilePicUrl: row.profile_pic_url,
++        price,
++      });
++    }
++    if (row.product_image_src && hasAdultSize(row.sizes)) {
++      group.hasAdultImageListing = true;
++    }
++    groups.set(key, group);
++  }
++
++  const featuredGroups = Array.from(groups, ([key, group]) => {
++    const uniqueOffers = new Map<string, StoreOffer>();
++    for (const offer of group.offers) {
++      const current = uniqueOffers.get(offer.storeName);
++      if (!current || offer.price < current.price) uniqueOffers.set(offer.storeName, offer);
++    }
++    const stores = Array.from(uniqueOffers.values()).sort(
++      (a, b) => a.price - b.price || a.storeName.localeCompare(b.storeName),
++    );
++    if (!group.hasAdultImageListing || stores.length === 0) return null;
++
++    return {
++      key,
++      title: group.title,
++      minPrice: Math.min(...group.prices),
++      maxPrice: Math.max(...group.prices),
++      stores,
++      cheapestOffer: stores[0],
++    };
++  }).filter((group): group is FeaturedProduct => group !== null);
++
++  const groupsByModel = modelsConfig.map((model) =>
++    featuredGroups
++      .filter((group) => group.title.toLowerCase().includes(model.term))
++      .sort((a, b) => b.stores.length - a.stores.length || a.minPrice - b.minPrice),
++  );
++  const products: FeaturedProduct[] = [];
++  const seenGroups = new Set<string>();
++
++  for (
++    let round = 0;
++    products.length < FEATURED_PRODUCT_COUNT && round < featuredGroups.length;
++    round += 1
++  ) {
++    for (const modelGroups of groupsByModel) {
++      const group = modelGroups[round];
++      if (!group || seenGroups.has(group.key)) continue;
++      products.push(group);
++      seenGroups.add(group.key);
++      if (products.length === FEATURED_PRODUCT_COUNT) break;
++    }
++  }
++
++  return products;
++}
++
++export function buildBrandResult(brand: BrandConfig, rows: ProductRow[]): BrandData {
++  const prices = rows
++    .map((row) => parsePrice(row.price))
++    .filter((price): price is number => price !== null);
++  const sellers = new Set(
++    rows.map((row) => getStoreName(row.product_url)).filter((name): name is string => !!name),
++  );
++  const models: ModelStats[] = brand.models
++    .map(({ name, term }) => {
++      const modelRows = rows.filter((row) => row.product_title.toLowerCase().includes(term));
++      const modelPrices = modelRows
++        .map((row) => parsePrice(row.price))
++        .filter((price): price is number => price !== null);
++      return {
++        name,
++        term,
++        listings: modelRows.length,
++        medianPrice: median(modelPrices),
++      };
++    })
++    .filter((model) => model.listings > 0)
++    .sort((a, b) => b.listings - a.listings);
++
++  return {
++    ok: true,
++    totalListings: rows.length,
++    sellerCount: sellers.size,
++    p10: percentile(prices, 0.1),
++    p90: percentile(prices, 0.9),
++    median: median(prices) ?? 0,
++    models,
++    products: groupFeaturedProducts(rows, brand.models),
++  };
++}
++
++export async function loadBrandData(slug: string): Promise<BrandLoadResult> {
++  const brand: BrandConfig | undefined = getBrand(slug);
++  if (!brand) return { ok: false };
++  const cached = brandCache.get(brand.slug);
++  if (cached && cached.expiresAt > Date.now()) return cached.data;
++
++  try {
++    const rows: ProductRow[] = [];
++
++    for (let page = 0; page < MAX_PAGES; page += 1) {
++      const start = page * PAGE_SIZE;
++      const { data, error } = await applyBaseFilters(
++        // eslint-disable-next-line @typescript-eslint/no-explicit-any
++        (supabase as any)
++          .from("scraper_products")
++          .select(
++            "id, product_title, price, product_image_src, product_url, sizes, display_name, profile_pic_url",
++          ),
++        brand.match,
++      )
++        .order("id", { ascending: true })
++        .range(start, start + PAGE_SIZE - 1);
++
++      if (error) {
++        console.error(`Could not load ${brand.name} listings:`, error);
++        return { ok: false };
++      }
++
++      const pageRows = (data as ProductRow[] | null) ?? [];
++      rows.push(...pageRows);
++      if (pageRows.length < PAGE_SIZE) break;
++    }
++
++    const result = buildBrandResult(brand, rows);
++    brandCache.set(brand.slug, { expiresAt: Date.now() + CACHE_DURATION_MS, data: result });
++    return result;
++  } catch (error) {
++    console.error(`Could not load ${brand.name} page data:`, error);
++    return { ok: false };
++  }
++}
+diff --git a/src/lib/brands.ts b/src/lib/brands.ts
+new file mode 100644
+index 0000000..c4de677
+--- /dev/null
++++ b/src/lib/brands.ts
+@@ -0,0 +1,146 @@
++// Brand landing pages. Each brand gets its own indexable page (e.g. /nike) built
++// from live listings. Add a brand here, then add a thin route file in src/routes.
++
++export type BrandModel = { name: string; term: string };
++
++export type BrandConfig = {
++  slug: string;
++  path: string;
++  name: string;
++  arName: string;
++  // Lower-case text that must appear in the product title.
++  match: string;
++  // Search term used for "browse all" links into /search.
++  searchTerm: string;
++  models: readonly BrandModel[];
++};
++
++export const BRANDS = [
++  {
++    slug: "adidas",
++    path: "/adidas",
++    name: "Adidas",
++    arName: "اديداس",
++    match: "adidas",
++    searchTerm: "adidas",
++    models: [
++      { name: "Samba", term: "samba" },
++      { name: "Campus", term: "campus" },
++      { name: "Handball Spezial", term: "spezial" },
++      { name: "Gazelle", term: "gazelle" },
++      { name: "Yeezy", term: "yeezy" },
++      { name: "Adizero", term: "adizero" },
++      { name: "Forum", term: "forum" },
++      { name: "Slides", term: "slide" },
++      { name: "Superstar", term: "superstar" },
++    ],
++  },
++  {
++    slug: "nike",
++    path: "/nike",
++    name: "Nike",
++    arName: "نايك",
++    match: "nike",
++    searchTerm: "nike",
++    models: [
++      { name: "Air Force 1", term: "air force" },
++      { name: "Air Max", term: "air max" },
++      { name: "Dunk", term: "dunk" },
++      { name: "Cortez", term: "cortez" },
++      { name: "Air Jordan", term: "jordan" },
++      { name: "Zoom", term: "zoom" },
++      { name: "P-6000", term: "p-6000" },
++      { name: "Vomero", term: "vomero" },
++      { name: "Blazer", term: "blazer" },
++      { name: "Shox", term: "shox" },
++    ],
++  },
++  {
++    slug: "new-balance",
++    path: "/new-balance",
++    name: "New Balance",
++    arName: "نيو بالانس",
++    match: "new balance",
++    searchTerm: "new balance",
++    models: [
++      { name: "9060", term: "9060" },
++      { name: "530", term: "530" },
++      { name: "327", term: "327" },
++      { name: "1906", term: "1906" },
++      { name: "204L", term: "204" },
++      { name: "550", term: "550" },
++      { name: "2002R", term: "2002" },
++      { name: "574", term: "574" },
++      { name: "740", term: "740" },
++    ],
++  },
++  {
++    slug: "puma",
++    path: "/puma",
++    name: "Puma",
++    arName: "بوما",
++    match: "puma",
++    searchTerm: "puma",
++    models: [
++      { name: "Speedcat", term: "speedcat" },
++      { name: "Suede", term: "suede" },
++      { name: "Palermo", term: "palermo" },
++      { name: "Slides", term: "slide" },
++      { name: "Caven", term: "caven" },
++    ],
++  },
++  {
++    slug: "skechers",
++    path: "/skechers",
++    name: "Skechers",
++    arName: "سكيتشرز",
++    match: "skechers",
++    searchTerm: "skechers",
++    models: [
++      { name: "Slip-ins", term: "slip-ins" },
++      { name: "Uno", term: "uno" },
++      { name: "Summits", term: "summits" },
++      { name: "Max Cushioning", term: "max cushioning" },
++      { name: "Go Walk", term: "go walk" },
++      { name: "Arch Fit", term: "arch fit" },
++    ],
++  },
++  {
++    slug: "on-running",
++    path: "/on-running",
++    name: "On",
++    arName: "أون",
++    match: "on cloud",
++    searchTerm: "on cloud",
++    models: [
++      { name: "Cloudtilt", term: "cloudtilt" },
++      { name: "Cloud 6", term: "cloud 6" },
++      { name: "Cloudmonster", term: "cloudmonster" },
++      { name: "Cloudsurfer", term: "cloudsurfer" },
++      { name: "Cloudrunner", term: "cloudrunner" },
++      { name: "Cloud 5", term: "cloud 5" },
++      { name: "Cloudnova", term: "cloudnova" },
++    ],
++  },
++  {
++    slug: "asics",
++    path: "/asics",
++    name: "Asics",
++    arName: "أسيكس",
++    match: "asics",
++    searchTerm: "asics",
++    models: [
++      { name: "Gel-Kayano", term: "kayano" },
++      { name: "Gel-NYC", term: "gel-nyc" },
++      { name: "GT-2160", term: "gt-2160" },
++      { name: "Gel-1130", term: "1130" },
++      { name: "Gel-Quantum", term: "quantum" },
++    ],
++  },
++] as const satisfies readonly BrandConfig[];
++
++export type BrandSlug = (typeof BRANDS)[number]["slug"];
++
++export function getBrand(slug: string): BrandConfig | undefined {
++  return BRANDS.find((brand) => brand.slug === slug);
++}
+diff --git a/src/lib/search-products.ts b/src/lib/search-products.ts
+index 4b9a7d8..6f38d26 100644
+--- a/src/lib/search-products.ts
++++ b/src/lib/search-products.ts
+@@ -58,7 +58,10 @@ export async function fetchSearchPage({
+       { count: "exact" },
+     )
+     .eq("footwear", true);
+-  if (searchTerm) query = query.ilike("product_title", `%${searchTerm}%`);
++  // Match every word, in any order, so "nike air force" finds "Air Force 1 Nike".
++  for (const word of searchTerm.split(/\s+/).filter(Boolean).slice(0, 6)) {
++    query = query.ilike("product_title", `%${word}%`);
++  }
+   if (size) query = query.contains("sizes", [size]);
+   if (colors.length > 0) query = query.overlaps("colors", colors);
+   if (minPrice) query = query.gte("price", Number(minPrice));
+diff --git a/src/routeTree.gen.ts b/src/routeTree.gen.ts
+index 9dd8288..670de3b 100644
+--- a/src/routeTree.gen.ts
++++ b/src/routeTree.gen.ts
+@@ -11,8 +11,14 @@
+ import { Route as rootRouteImport } from './routes/__root'
+ import { Route as IndexRouteImport } from './routes/index'
+ import { Route as AdidasRouteImport } from './routes/adidas'
++import { Route as AsicsRouteImport } from './routes/asics'
++import { Route as NewBalanceRouteImport } from './routes/new-balance'
++import { Route as NikeRouteImport } from './routes/nike'
++import { Route as OnRunningRouteImport } from './routes/on-running'
++import { Route as PumaRouteImport } from './routes/puma'
+ import { Route as SearchRouteImport } from './routes/search'
+ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
++import { Route as SkechersRouteImport } from './routes/skechers'
+ import { Route as ArIndexRouteImport } from './routes/ar.index'
+ 
+ const IndexRoute = IndexRouteImport.update({
+@@ -25,6 +31,31 @@ const AdidasRoute = AdidasRouteImport.update({
+   path: '/adidas',
+   getParentRoute: () => rootRouteImport,
+ } as any)
++const AsicsRoute = AsicsRouteImport.update({
++  id: '/asics',
++  path: '/asics',
++  getParentRoute: () => rootRouteImport,
++} as any)
++const NewBalanceRoute = NewBalanceRouteImport.update({
++  id: '/new-balance',
++  path: '/new-balance',
++  getParentRoute: () => rootRouteImport,
++} as any)
++const NikeRoute = NikeRouteImport.update({
++  id: '/nike',
++  path: '/nike',
++  getParentRoute: () => rootRouteImport,
++} as any)
++const OnRunningRoute = OnRunningRouteImport.update({
++  id: '/on-running',
++  path: '/on-running',
++  getParentRoute: () => rootRouteImport,
++} as any)
++const PumaRoute = PumaRouteImport.update({
++  id: '/puma',
++  path: '/puma',
++  getParentRoute: () => rootRouteImport,
++} as any)
+ const SearchRoute = SearchRouteImport.update({
+   id: '/search',
+   path: '/search',
+@@ -35,6 +66,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+   path: '/sitemap.xml',
+   getParentRoute: () => rootRouteImport,
+ } as any)
++const SkechersRoute = SkechersRouteImport.update({
++  id: '/skechers',
++  path: '/skechers',
++  getParentRoute: () => rootRouteImport,
++} as any)
+ const ArIndexRoute = ArIndexRouteImport.update({
+   id: '/ar/',
+   path: '/ar/',
+@@ -44,38 +80,96 @@ const ArIndexRoute = ArIndexRouteImport.update({
+ export interface FileRoutesByFullPath {
+   '/': typeof IndexRoute
+   '/adidas': typeof AdidasRoute
++  '/asics': typeof AsicsRoute
++  '/new-balance': typeof NewBalanceRoute
++  '/nike': typeof NikeRoute
++  '/on-running': typeof OnRunningRoute
++  '/puma': typeof PumaRoute
+   '/search': typeof SearchRoute
+   '/sitemap.xml': typeof SitemapDotxmlRoute
++  '/skechers': typeof SkechersRoute
+   '/ar/': typeof ArIndexRoute
+ }
+ export interface FileRoutesByTo {
+   '/': typeof IndexRoute
+   '/adidas': typeof AdidasRoute
++  '/asics': typeof AsicsRoute
++  '/new-balance': typeof NewBalanceRoute
++  '/nike': typeof NikeRoute
++  '/on-running': typeof OnRunningRoute
++  '/puma': typeof PumaRoute
+   '/search': typeof SearchRoute
+   '/sitemap.xml': typeof SitemapDotxmlRoute
++  '/skechers': typeof SkechersRoute
+   '/ar': typeof ArIndexRoute
+ }
+ export interface FileRoutesById {
+   __root__: typeof rootRouteImport
+   '/': typeof IndexRoute
+   '/adidas': typeof AdidasRoute
++  '/asics': typeof AsicsRoute
++  '/new-balance': typeof NewBalanceRoute
++  '/nike': typeof NikeRoute
++  '/on-running': typeof OnRunningRoute
++  '/puma': typeof PumaRoute
+   '/search': typeof SearchRoute
+   '/sitemap.xml': typeof SitemapDotxmlRoute
++  '/skechers': typeof SkechersRoute
+   '/ar/': typeof ArIndexRoute
+ }
+ export interface FileRouteTypes {
+   fileRoutesByFullPath: FileRoutesByFullPath
+-  fullPaths: '/' | '/adidas' | '/search' | '/sitemap.xml' | '/ar/'
++  fullPaths:
++    | '/'
++    | '/adidas'
++    | '/asics'
++    | '/new-balance'
++    | '/nike'
++    | '/on-running'
++    | '/puma'
++    | '/search'
++    | '/sitemap.xml'
++    | '/skechers'
++    | '/ar/'
+   fileRoutesByTo: FileRoutesByTo
+-  to: '/' | '/adidas' | '/search' | '/sitemap.xml' | '/ar'
+-  id: '__root__' | '/' | '/adidas' | '/search' | '/sitemap.xml' | '/ar/'
++  to:
++    | '/'
++    | '/adidas'
++    | '/asics'
++    | '/new-balance'
++    | '/nike'
++    | '/on-running'
++    | '/puma'
++    | '/search'
++    | '/sitemap.xml'
++    | '/skechers'
++    | '/ar'
++  id:
++    | '__root__'
++    | '/'
++    | '/adidas'
++    | '/asics'
++    | '/new-balance'
++    | '/nike'
++    | '/on-running'
++    | '/puma'
++    | '/search'
++    | '/sitemap.xml'
++    | '/skechers'
++    | '/ar/'
+   fileRoutesById: FileRoutesById
+ }
+ export interface RootRouteChildren {
+   IndexRoute: typeof IndexRoute
+   AdidasRoute: typeof AdidasRoute
++  AsicsRoute: typeof AsicsRoute
++  NewBalanceRoute: typeof NewBalanceRoute
++  NikeRoute: typeof NikeRoute
++  OnRunningRoute: typeof OnRunningRoute
++  PumaRoute: typeof PumaRoute
+   SearchRoute: typeof SearchRoute
+   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
++  SkechersRoute: typeof SkechersRoute
+   ArIndexRoute: typeof ArIndexRoute
+ }
+ 
+@@ -95,6 +189,41 @@ declare module '@tanstack/react-router' {
+       preLoaderRoute: typeof AdidasRouteImport
+       parentRoute: typeof rootRouteImport
+     }
++    '/asics': {
++      id: '/asics'
++      path: '/asics'
++      fullPath: '/asics'
++      preLoaderRoute: typeof AsicsRouteImport
++      parentRoute: typeof rootRouteImport
++    }
++    '/new-balance': {
++      id: '/new-balance'
++      path: '/new-balance'
++      fullPath: '/new-balance'
++      preLoaderRoute: typeof NewBalanceRouteImport
++      parentRoute: typeof rootRouteImport
++    }
++    '/nike': {
++      id: '/nike'
++      path: '/nike'
++      fullPath: '/nike'
++      preLoaderRoute: typeof NikeRouteImport
++      parentRoute: typeof rootRouteImport
++    }
++    '/on-running': {
++      id: '/on-running'
++      path: '/on-running'
++      fullPath: '/on-running'
++      preLoaderRoute: typeof OnRunningRouteImport
++      parentRoute: typeof rootRouteImport
++    }
++    '/puma': {
++      id: '/puma'
++      path: '/puma'
++      fullPath: '/puma'
++      preLoaderRoute: typeof PumaRouteImport
++      parentRoute: typeof rootRouteImport
++    }
+     '/search': {
+       id: '/search'
+       path: '/search'
+@@ -109,6 +238,13 @@ declare module '@tanstack/react-router' {
+       preLoaderRoute: typeof SitemapDotxmlRouteImport
+       parentRoute: typeof rootRouteImport
+     }
++    '/skechers': {
++      id: '/skechers'
++      path: '/skechers'
++      fullPath: '/skechers'
++      preLoaderRoute: typeof SkechersRouteImport
++      parentRoute: typeof rootRouteImport
++    }
+     '/ar/': {
+       id: '/ar/'
+       path: '/ar'
+@@ -122,8 +258,14 @@ declare module '@tanstack/react-router' {
+ const rootRouteChildren: RootRouteChildren = {
+   IndexRoute: IndexRoute,
+   AdidasRoute: AdidasRoute,
++  AsicsRoute: AsicsRoute,
++  NewBalanceRoute: NewBalanceRoute,
++  NikeRoute: NikeRoute,
++  OnRunningRoute: OnRunningRoute,
++  PumaRoute: PumaRoute,
+   SearchRoute: SearchRoute,
+   SitemapDotxmlRoute: SitemapDotxmlRoute,
++  SkechersRoute: SkechersRoute,
+   ArIndexRoute: ArIndexRoute,
+ }
+ export const routeTree = rootRouteImport
+diff --git a/src/routes/adidas.tsx b/src/routes/adidas.tsx
+index a9712f8..769262d 100644
+--- a/src/routes/adidas.tsx
++++ b/src/routes/adidas.tsx
+@@ -1,678 +1,19 @@
+ import { createServerFn } from "@tanstack/react-start";
+-import { Link, createFileRoute } from "@tanstack/react-router";
+-import { useState } from "react";
+-import { ArrowRight } from "lucide-react";
+-import { supabase } from "@/integrations/supabase/client";
+-import { SiteHeader } from "@/components/site-header";
+-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++import { createFileRoute } from "@tanstack/react-router";
++import { BrandPage, buildBrandHead } from "@/components/brand-page";
++import { loadBrandData } from "@/lib/brand-data";
++import { getBrand } from "@/lib/brands";
+ 
+-const FEATURED_PRODUCT_COUNT = 24;
+-const PAGE_SIZE = 1000;
+-const MAX_PAGES = 8;
+-const CACHE_DURATION_MS = 60 * 60 * 1000;
+-const ADULT_SIZE_MIN = 36;
+-const ADULT_SIZE_MAX = 48;
+-const ADIDAS_URL = "https://waggado.app/adidas";
+-const DISCLAIMER =
+-  "Listings come from independent online stores. waggado is a search tool: we don’t sell these products, we don’t verify that they are authentic, and prices and stock can change. We aren’t affiliated with Adidas.";
+-
+-const MODELS = [
+-  { name: "Samba", term: "samba" },
+-  { name: "Campus", term: "campus" },
+-  { name: "Handball Spezial", term: "spezial" },
+-  { name: "Gazelle", term: "gazelle" },
+-  { name: "Yeezy", term: "yeezy" },
+-  { name: "Adizero", term: "adizero" },
+-  { name: "Forum", term: "forum" },
+-  { name: "Slides", term: "slide" },
+-  { name: "Superstar", term: "superstar" },
+-] as const;
+-
+-type ProductRow = {
+-  id: string | number;
+-  product_title: string;
+-  price: number | string | null;
+-  product_image_src: string | null;
+-  product_url: string | null;
+-  sizes: string[] | null;
+-  display_name: string | null;
+-  profile_pic_url: string | null;
+-};
+-
+-type StoreOffer = {
+-  storeName: string;
+-  productUrl: string | null;
+-  imageUrl: string;
+-  profilePicUrl: string | null;
+-  price: number;
+-};
+-
+-type FeaturedProduct = {
+-  key: string;
+-  title: string;
+-  minPrice: number;
+-  maxPrice: number;
+-  stores: StoreOffer[];
+-  cheapestOffer: StoreOffer;
+-};
+-
+-type ModelStats = {
+-  name: string;
+-  term: string;
+-  listings: number;
+-  medianPrice: number | null;
+-};
+-
+-type AdidasData = {
+-  ok: true;
+-  totalListings: number;
+-  sellerCount: number;
+-  p10: number;
+-  p90: number;
+-  median: number;
+-  models: ModelStats[];
+-  products: FeaturedProduct[];
+-};
+-
+-type AdidasLoadResult = AdidasData | { ok: false };
+-
+-const adidasCache = new Map<string, { expiresAt: number; data: AdidasData }>();
+-
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-function applyBaseFilters(q: any) {
+-  return q
+-    .eq("footwear", true)
+-    .ilike("product_title", "%adidas%")
+-    .not("product_title", "ilike", "%replica%")
+-    .not("product_title", "ilike", "%kids%")
+-    .not("product_image_src", "is", null)
+-    .neq("product_image_src", "")
+-    .or("product_description.is.null,product_description.not.ilike.%replica%");
+-}
+-
+-function parsePrice(value: number | string | null) {
+-  const parsed = Number(String(value ?? "").replace(/[^0-9.]/g, ""));
+-  return parsed > 0 ? parsed : null;
+-}
+-
+-function getStoreName(value: string | null) {
+-  if (!value) return null;
+-
+-  try {
+-    const hostname = new URL(value).hostname.toLowerCase().replace(/^www\./, "");
+-    if (hostname.endsWith(".myshopify.com")) {
+-      return hostname.slice(0, -".myshopify.com".length);
+-    }
+-    return hostname || null;
+-  } catch {
+-    return null;
+-  }
+-}
+-
+-function getProductUrl(value: string | null) {
+-  if (!value) return null;
+-
+-  try {
+-    const url = new URL(value);
+-    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+-    if (url.protocol === "http:") url.protocol = "https:";
+-    return url.href;
+-  } catch {
+-    return null;
+-  }
+-}
+-
+-function hasAdultSize(sizes: string[] | null) {
+-  return (sizes ?? []).some((size) => {
+-    const parsed = Number.parseFloat(size);
+-    return parsed >= ADULT_SIZE_MIN && parsed <= ADULT_SIZE_MAX;
+-  });
+-}
+-
+-function median(values: number[]) {
+-  if (values.length === 0) return null;
+-  const sorted = [...values].sort((a, b) => a - b);
+-  const middle = Math.floor(sorted.length / 2);
+-  const middleValue = sorted[middle];
+-  if (middleValue === undefined) return null;
+-  if (sorted.length % 2 !== 0) return middleValue;
+-  const lowerValue = sorted[middle - 1];
+-  return lowerValue === undefined ? null : (lowerValue + middleValue) / 2;
+-}
+-
+-function percentile(values: number[], fraction: number) {
+-  const sorted = [...values].sort((a, b) => a - b);
+-  if (sorted.length === 0) return 0;
+-  const position = (sorted.length - 1) * fraction;
+-  const lowerIndex = Math.floor(position);
+-  const upperIndex = Math.ceil(position);
+-  const interpolation = position - lowerIndex;
+-  const lowerValue = sorted[lowerIndex] ?? 0;
+-  const upperValue = sorted[upperIndex] ?? lowerValue;
+-  return lowerValue + (upperValue - lowerValue) * interpolation;
+-}
+-
+-function groupFeaturedProducts(rows: ProductRow[]): FeaturedProduct[] {
+-  const groups = new Map<
+-    string,
+-    { title: string; offers: StoreOffer[]; prices: number[]; hasAdultImageListing: boolean }
+-  >();
+-
+-  for (const row of rows) {
+-    const title = row.product_title.trim().replace(/\s+/g, " ");
+-    const key = title.toLowerCase();
+-    if (!key) continue;
+-
+-    const group = groups.get(key) ?? {
+-      title,
+-      offers: [],
+-      prices: [],
+-      hasAdultImageListing: false,
+-    };
+-    const price = parsePrice(row.price);
+-    const storeName = getStoreName(row.product_url);
+-    if (price !== null) group.prices.push(price);
+-    if (price !== null && storeName) {
+-      group.offers.push({
+-        storeName,
+-        productUrl: row.product_url,
+-        imageUrl: row.product_image_src ?? "",
+-        profilePicUrl: row.profile_pic_url,
+-        price,
+-      });
+-    }
+-    if (row.product_image_src && hasAdultSize(row.sizes)) {
+-      group.hasAdultImageListing = true;
+-    }
+-    groups.set(key, group);
+-  }
+-
+-  const featuredGroups = Array.from(groups, ([key, group]) => {
+-    const uniqueOffers = new Map<string, StoreOffer>();
+-    for (const offer of group.offers) {
+-      const current = uniqueOffers.get(offer.storeName);
+-      if (!current || offer.price < current.price) uniqueOffers.set(offer.storeName, offer);
+-    }
+-    const stores = Array.from(uniqueOffers.values()).sort(
+-      (a, b) => a.price - b.price || a.storeName.localeCompare(b.storeName),
+-    );
+-    if (!group.hasAdultImageListing || stores.length === 0) return null;
+-
+-    return {
+-      key,
+-      title: group.title,
+-      minPrice: Math.min(...group.prices),
+-      maxPrice: Math.max(...group.prices),
+-      stores,
+-      cheapestOffer: stores[0],
+-    };
+-  }).filter((group): group is FeaturedProduct => group !== null);
+-
+-  const groupsByModel = MODELS.map((model) =>
+-    featuredGroups
+-      .filter((group) => group.title.toLowerCase().includes(model.term))
+-      .sort((a, b) => b.stores.length - a.stores.length || a.minPrice - b.minPrice),
+-  );
+-  const products: FeaturedProduct[] = [];
+-  const seenGroups = new Set<string>();
+-
+-  for (
+-    let round = 0;
+-    products.length < FEATURED_PRODUCT_COUNT && round < featuredGroups.length;
+-    round += 1
+-  ) {
+-    for (const modelGroups of groupsByModel) {
+-      const group = modelGroups[round];
+-      if (!group || seenGroups.has(group.key)) continue;
+-      products.push(group);
+-      seenGroups.add(group.key);
+-      if (products.length === FEATURED_PRODUCT_COUNT) break;
+-    }
+-  }
+-
+-  return products;
+-}
+-
+-async function loadAdidasData(): Promise<AdidasLoadResult> {
+-  const cached = adidasCache.get("adidas");
+-  if (cached && cached.expiresAt > Date.now()) return cached.data;
+-
+-  try {
+-    const rows: ProductRow[] = [];
+-
+-    for (let page = 0; page < MAX_PAGES; page += 1) {
+-      const start = page * PAGE_SIZE;
+-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-      const { data, error } = await applyBaseFilters(
+-        (supabase as any)
+-          .from("scraper_products")
+-          .select(
+-            "id, product_title, price, product_image_src, product_url, sizes, display_name, profile_pic_url",
+-          ),
+-      )
+-        .order("id", { ascending: true })
+-        .range(start, start + PAGE_SIZE - 1);
+-
+-      if (error) {
+-        console.error("Could not load Adidas listings:", error);
+-        return { ok: false };
+-      }
+-
+-      const pageRows = (data as ProductRow[] | null) ?? [];
+-      rows.push(...pageRows);
+-      if (pageRows.length < PAGE_SIZE) break;
+-    }
+-
+-    const prices = rows
+-      .map((row) => parsePrice(row.price))
+-      .filter((price): price is number => price !== null);
+-    const sellers = new Set(
+-      rows.map((row) => getStoreName(row.product_url)).filter((name): name is string => !!name),
+-    );
+-    const models: ModelStats[] = MODELS.map(({ name, term }) => {
+-      const modelRows = rows.filter((row) => row.product_title.toLowerCase().includes(term));
+-      const modelPrices = modelRows
+-        .map((row) => parsePrice(row.price))
+-        .filter((price): price is number => price !== null);
+-      return {
+-        name,
+-        term,
+-        listings: modelRows.length,
+-        medianPrice: median(modelPrices),
+-      };
+-    })
+-      .filter((model) => model.listings > 0)
+-      .sort((a, b) => b.listings - a.listings);
+-
+-    const result: AdidasData = {
+-      ok: true,
+-      totalListings: rows.length,
+-      sellerCount: sellers.size,
+-      p10: percentile(prices, 0.1),
+-      p90: percentile(prices, 0.9),
+-      median: median(prices) ?? 0,
+-      models,
+-      products: groupFeaturedProducts(rows),
+-    };
+-    adidasCache.set("adidas", { expiresAt: Date.now() + CACHE_DURATION_MS, data: result });
+-    return result;
+-  } catch (error) {
+-    console.error("Could not load Adidas page data:", error);
+-    return { ok: false };
+-  }
+-}
+-
+-const getAdidasData = createServerFn({ method: "GET" }).handler(loadAdidasData);
+-
+-function formatNumber(value: number) {
+-  return value.toLocaleString("en-US");
+-}
+-
+-function formatPrice(value: number) {
+-  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+-}
+-
+-function formatEGP(value: number) {
+-  return `EGP ${formatPrice(value)}`;
+-}
+-
+-function ProductImage({
+-  src,
+-  title,
+-  loading,
+-}: {
+-  src: string;
+-  title: string;
+-  loading: "eager" | "lazy";
+-}) {
+-  const [hasError, setHasError] = useState(false);
+-
+-  if (hasError) {
+-    return (
+-      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+-        Image unavailable
+-      </div>
+-    );
+-  }
+-
+-  return (
+-    <img
+-      src={src}
+-      alt={title}
+-      loading={loading}
+-      decoding="async"
+-      onError={() => setHasError(true)}
+-      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+-    />
+-  );
+-}
+-
+-function getHeadContent(loaderData: AdidasLoadResult | undefined) {
+-  if (!loaderData?.ok) {
+-    const title = "Adidas Shoes in Egypt — Compare Listings | waggado";
+-    const description = "Compare Adidas shoe listings from independent stores in Egypt.";
+-    return { title, description, total: 0 };
+-  }
+-
+-  const total = formatNumber(loaderData.totalListings);
+-  const sellers = formatNumber(loaderData.sellerCount);
+-  const title = `Adidas Shoes in Egypt — Compare ${total} Listings | waggado`;
+-  const description = `Compare ${total} Adidas shoe listings from ${sellers} independent stores in Egypt. Most priced between EGP ${formatPrice(loaderData.p10)} and EGP ${formatPrice(loaderData.p90)}. Samba, Campus, Gazelle and more.`;
+-  return { title, description, total: loaderData.totalListings };
+-}
++const brand = getBrand("adidas")!;
++const getAdidasData = createServerFn({ method: "GET" }).handler(() => loadBrandData("adidas"));
+ 
+ export const Route = createFileRoute("/adidas")({
+   loader: () => getAdidasData(),
+-  head: ({ loaderData }) => {
+-    const { title, description, total } = getHeadContent(loaderData);
+-    const structuredData = {
+-      "@context": "https://schema.org",
+-      "@graph": [
+-        {
+-          "@type": "CollectionPage",
+-          name: title,
+-          url: ADIDAS_URL,
+-          description,
+-          numberOfItems: total,
+-        },
+-        {
+-          "@type": "BreadcrumbList",
+-          itemListElement: [
+-            { "@type": "ListItem", position: 1, name: "waggado", item: "https://waggado.app" },
+-            { "@type": "ListItem", position: 2, name: "Adidas shoes", item: ADIDAS_URL },
+-          ],
+-        },
+-      ],
+-    };
+-
+-    return {
+-      meta: [
+-        { title },
+-        { name: "description", content: description },
+-        { property: "og:title", content: title },
+-        { property: "og:description", content: description },
+-        { property: "og:url", content: ADIDAS_URL },
+-        { name: "twitter:card", content: "summary_large_image" },
+-        { property: "og:type", content: "website" },
+-      ],
+-      links: [{ rel: "canonical", href: ADIDAS_URL }],
+-      scripts: [
+-        {
+-          type: "application/ld+json",
+-          children: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+-        },
+-      ],
+-    };
+-  },
++  head: ({ loaderData }) => buildBrandHead(brand, loaderData),
+   staticData: { sitemap: true },
+   component: AdidasPage,
+ });
+ 
+ function AdidasPage() {
+-  const data = Route.useLoaderData();
+-  const isAvailable = data.ok;
+-  const products = isAvailable ? data.products : [];
+-  const totalListings = isAvailable ? data.totalListings : 0;
+-  const sellerCount = isAvailable ? data.sellerCount : 0;
+-  const models = isAvailable ? data.models : [];
+-  const p10 = isAvailable ? formatEGP(data.p10) : "—";
+-  const p90 = isAvailable ? formatEGP(data.p90) : "—";
+-  const typicalPrice = isAvailable ? formatEGP(data.median) : "—";
+-  const topModels = models.slice(0, 3);
+-
+-  return (
+-    <div className="min-h-screen bg-background">
+-      <SiteHeader
+-        rightContent={
+-          <p className="text-sm font-semibold text-muted-foreground">
+-            {formatNumber(totalListings)} Adidas shoes{" "}
+-            <span className="text-foreground">from {formatNumber(sellerCount)} stores</span>
+-          </p>
+-        }
+-      />
+-
+-      <main className="mx-auto max-w-6xl px-4 py-8">
+-        <section>
+-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+-            Adidas shoes in Egypt
+-          </p>
+-          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+-            Find your next Adidas pair
+-          </h1>
+-          <p className="mt-3 max-w-2xl text-muted-foreground">
+-            {isAvailable
+-              ? `Compare ${formatNumber(totalListings)} Adidas listings from ${formatNumber(sellerCount)} independent stores in Egypt. Most are priced between ${p10} and ${p90}, with a typical price of ${typicalPrice}.`
+-              : "Adidas pricing data is temporarily unavailable."}
+-          </p>
+-          <p className="mt-2 max-w-3xl text-xs text-muted-foreground">{DISCLAIMER}</p>
+-        </section>
+-
+-        <nav aria-label="Shop Adidas by model" className="mt-7">
+-          <h2 className="mb-3 font-display text-xl font-bold text-foreground">Shop by model</h2>
+-          <div className="flex flex-wrap gap-2">
+-            {models.map(({ name, term, listings }) => (
+-              <Link
+-                key={name}
+-                to="/search"
+-                search={{ q: term }}
+-                className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+-              >
+-                {name} <span className="text-muted-foreground">({formatNumber(listings)})</span>
+-              </Link>
+-            ))}
+-          </div>
+-        </nav>
+-
+-        <section className="mt-10">
+-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+-            <div>
+-              <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
+-                Featured Adidas shoes
+-              </h2>
+-              <p className="mt-1 text-sm text-muted-foreground">
+-                Popular shoes from independent online stores.
+-              </p>
+-            </div>
+-            <p className="text-sm text-muted-foreground">
+-              Showing {formatNumber(products.length)} of {formatNumber(totalListings)} listings
+-            </p>
+-          </div>
+-
+-          {!isAvailable || products.length === 0 ? (
+-            <p className="rounded-2xl border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
+-              Adidas shoes are temporarily unavailable. Please try again later.
+-            </p>
+-          ) : (
+-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+-              {products.map((product, index) => {
+-                const productUrl = getProductUrl(product.cheapestOffer.productUrl);
+-                const storeName = product.cheapestOffer.storeName;
+-                const storeInitial = Array.from(storeName)[0]?.toUpperCase() ?? "B";
+-                const additionalStores = product.stores
+-                  .filter((store) => store.storeName !== storeName)
+-                  .slice(0, 3)
+-                  .map((store) => store.storeName);
+-
+-                return (
+-                  <article
+-                    key={product.key}
+-                    className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
+-                  >
+-                    <a
+-                      href={productUrl ?? undefined}
+-                      target="_blank"
+-                      rel="nofollow noopener noreferrer"
+-                      aria-label={`View ${product.title} at ${storeName}`}
+-                      className={productUrl ? "cursor-pointer" : "cursor-default"}
+-                    >
+-                      <div className="aspect-square overflow-hidden bg-muted">
+-                        <ProductImage
+-                          src={product.cheapestOffer.imageUrl}
+-                          title={product.title}
+-                          loading={index < 4 ? "eager" : "lazy"}
+-                        />
+-                      </div>
+-                    </a>
+-                    <div className="p-4">
+-                      <h3 className="line-clamp-2 min-h-12 font-display font-bold text-foreground">
+-                        {product.title}
+-                      </h3>
+-                      <p className="mt-1 font-semibold text-primary">
+-                        {product.minPrice === product.maxPrice
+-                          ? `From ${formatEGP(product.minPrice)}`
+-                          : `${formatEGP(product.minPrice)}–${formatEGP(product.maxPrice)}`}
+-                      </p>
+-                      {product.stores.length > 1 && (
+-                        <p className="mt-1 text-sm text-muted-foreground">
+-                          {formatNumber(product.stores.length)} stores
+-                        </p>
+-                      )}
+-                      <div className="mt-3 flex items-center gap-2">
+-                        <Avatar className="h-8 w-8">
+-                          <AvatarImage
+-                            src={product.cheapestOffer.profilePicUrl ?? undefined}
+-                            alt={storeName}
+-                          />
+-                          <AvatarFallback className="text-xs">{storeInitial}</AvatarFallback>
+-                        </Avatar>
+-                        <p className="line-clamp-1 text-sm text-muted-foreground">{storeName}</p>
+-                      </div>
+-                      {additionalStores.length > 0 && (
+-                        <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
+-                          Also at: {additionalStores.join(", ")}
+-                        </p>
+-                      )}
+-                      {productUrl && (
+-                        <a
+-                          href={productUrl}
+-                          target="_blank"
+-                          rel="nofollow noopener noreferrer"
+-                          className="mt-3 block text-sm font-semibold text-primary"
+-                        >
+-                          View product →
+-                        </a>
+-                      )}
+-                    </div>
+-                  </article>
+-                );
+-              })}
+-            </div>
+-          )}
+-        </section>
+-
+-        <section className="mt-12">
+-          <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
+-            Adidas price guide in Egypt
+-          </h2>
+-          <div className="overflow-x-auto rounded-2xl border border-border">
+-            <table className="w-full min-w-[32rem] text-left text-sm">
+-              <thead className="bg-muted text-foreground">
+-                <tr>
+-                  <th scope="col" className="px-4 py-3 font-semibold">
+-                    Model
+-                  </th>
+-                  <th scope="col" className="px-4 py-3 font-semibold">
+-                    Listings
+-                  </th>
+-                  <th scope="col" className="px-4 py-3 font-semibold">
+-                    Typical price
+-                  </th>
+-                </tr>
+-              </thead>
+-              <tbody>
+-                {models.map((model) => (
+-                  <tr key={model.name} className="border-t border-border">
+-                    <th scope="row" className="px-4 py-3 font-medium text-foreground">
+-                      {model.name}
+-                    </th>
+-                    <td className="px-4 py-3 text-muted-foreground">
+-                      {formatNumber(model.listings)}
+-                    </td>
+-                    <td className="px-4 py-3 text-muted-foreground">
+-                      {model.medianPrice === null ? "—" : formatEGP(model.medianPrice)}
+-                    </td>
+-                  </tr>
+-                ))}
+-                {models.length === 0 && (
+-                  <tr>
+-                    <td colSpan={3} className="px-4 py-3 text-muted-foreground">
+-                      Adidas pricing data is temporarily unavailable.
+-                    </td>
+-                  </tr>
+-                )}
+-              </tbody>
+-            </table>
+-          </div>
+-        </section>
+-
+-        <section className="mt-12">
+-          <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
+-            Questions about Adidas shoes in Egypt
+-          </h2>
+-          <div className="space-y-5">
+-            <div>
+-              <h3 className="font-display text-lg font-bold text-foreground">
+-                How much do Adidas shoes cost in Egypt?
+-              </h3>
+-              <p className="mt-1 text-muted-foreground">
+-                Most listings are between {p10} and {p90}, with a typical price of {typicalPrice}.
+-              </p>
+-            </div>
+-            <div>
+-              <h3 className="font-display text-lg font-bold text-foreground">
+-                Which Adidas models are listed most?
+-              </h3>
+-              <p className="mt-1 text-muted-foreground">
+-                {topModels.length > 0
+-                  ? topModels
+-                      .map((model) => `${model.name} (${formatNumber(model.listings)})`)
+-                      .join(", ") + "."
+-                  : "Model listing data is temporarily unavailable."}
+-              </p>
+-            </div>
+-            <div>
+-              <h3 className="font-display text-lg font-bold text-foreground">
+-                Does waggado sell these shoes?
+-              </h3>
+-              <p className="mt-1 text-muted-foreground">
+-                No. waggado compares listings; links take you to the seller’s own online store.
+-              </p>
+-            </div>
+-            <div>
+-              <h3 className="font-display text-lg font-bold text-foreground">
+-                Are these shoes authentic?
+-              </h3>
+-              <p className="mt-1 text-muted-foreground">
+-                waggado doesn’t verify authenticity. Ask the seller about the shoes’ origin and
+-                return policy before buying.
+-              </p>
+-            </div>
+-          </div>
+-        </section>
+-
+-        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5">
+-          <p className="text-sm text-muted-foreground">
+-            Looking for a specific size, color, or price? Filter all Adidas listings.
+-          </p>
+-          <Link
+-            to="/search"
+-            search={{ q: "adidas" }}
+-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+-          >
+-            Browse and filter all shoes
+-            <ArrowRight className="h-4 w-4" />
+-          </Link>
+-        </section>
+-      </main>
+-
+-      <footer className="mt-12 border-t border-border bg-card">
+-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted-foreground">
+-          <p>waggado — find your perfect fit, Egypt 🇪🇬</p>
+-          <Link to="/search" className="font-semibold text-primary hover:underline">
+-            Search all shoes →
+-          </Link>
+-        </div>
+-      </footer>
+-    </div>
+-  );
++  return <BrandPage brand={brand} data={Route.useLoaderData()} />;
+ }
+diff --git a/src/routes/ar.index.tsx b/src/routes/ar.index.tsx
+index b882838..951c571 100644
+--- a/src/routes/ar.index.tsx
++++ b/src/routes/ar.index.tsx
+@@ -1,6 +1,7 @@
+ import { Link, createFileRoute } from "@tanstack/react-router";
+ import { useQuery } from "@tanstack/react-query";
+ import { createServerFn } from "@tanstack/react-start";
++import { BRANDS } from "@/lib/brands";
+ import { ArrowLeft, BadgeCheck, Footprints, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
+ import { HeroCollage } from "@/components/hero-collage";
+ import { HeroSearch } from "@/components/hero-search";
+@@ -105,13 +106,6 @@ function ArabicLanding() {
+       : {}),
+   });
+ 
+-  const brands: Array<[string, string]> = [
+-    ["اديداس", "/adidas"],
+-    ["نايك", "/search?q=nike"],
+-    ["بوما", "/search?q=puma"],
+-    ["اسكيتشرز", "/search?q=skechers"],
+-    ["اسيكس", "/search?q=asics"],
+-  ];
+   const types = [
+     ["جزم رياضية", "sneaker"],
+     ["صنادل", "sandal"],
+@@ -156,16 +150,10 @@ function ArabicLanding() {
+           <div className="mx-auto max-w-6xl px-4 py-10">
+             <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">ماركات مشهورة</h2>
+             <div className="mt-5 flex flex-wrap gap-2">
+-              {brands.map(([label, href]) => (
+-                href === "/adidas" ? (
+-                  <Link key={label} to="/adidas" className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
+-                    {label}
+-                  </Link>
+-                ) : (
+-                  <Link key={label} to="/search" search={{ q: href.split("q=")[1] }} className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
+-                    {label}
+-                  </Link>
+-                )
++              {BRANDS.map((brand) => (
++                <Link key={brand.slug} to={brand.path} className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
++                  {brand.arName}
++                </Link>
+               ))}
+             </div>
+           </div>
+diff --git a/src/routes/asics.tsx b/src/routes/asics.tsx
+new file mode 100644
+index 0000000..6806985
+--- /dev/null
++++ b/src/routes/asics.tsx
+@@ -0,0 +1,19 @@
++import { createServerFn } from "@tanstack/react-start";
++import { createFileRoute } from "@tanstack/react-router";
++import { BrandPage, buildBrandHead } from "@/components/brand-page";
++import { loadBrandData } from "@/lib/brand-data";
++import { getBrand } from "@/lib/brands";
++
++const brand = getBrand("asics")!;
++const getAsicsData = createServerFn({ method: "GET" }).handler(() => loadBrandData("asics"));
++
++export const Route = createFileRoute("/asics")({
++  loader: () => getAsicsData(),
++  head: ({ loaderData }) => buildBrandHead(brand, loaderData),
++  staticData: { sitemap: true },
++  component: AsicsPage,
++});
++
++function AsicsPage() {
++  return <BrandPage brand={brand} data={Route.useLoaderData()} />;
++}
+diff --git a/src/routes/index.tsx b/src/routes/index.tsx
+index 1279b5f..595353e 100644
+--- a/src/routes/index.tsx
++++ b/src/routes/index.tsx
+@@ -4,6 +4,8 @@ import { useState } from "react";
+ import { createServerFn } from "@tanstack/react-start";
+ import { ArrowRight, BadgeCheck, SlidersHorizontal, Store, Tag } from "lucide-react";
+ import { SiteHeader } from "@/components/site-header";
++import { SiteFooter } from "@/components/site-footer";
++import { BRANDS } from "@/lib/brands";
+ import { HeroCollage } from "@/components/hero-collage";
+ import { HeroSearch } from "@/components/hero-search";
+ import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
+@@ -306,6 +308,25 @@ function Landing() {
+               </p>
+             )}
+           </div>
++          <nav aria-label="Shop by brand" className="mx-auto max-w-6xl px-4 pb-8 pt-4">
++            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
++              Compare prices by brand
++            </h2>
++            <p className="mt-2 text-muted-foreground">
++              Live price guides for the brands Egyptians search for most.
++            </p>
++            <div className="mt-5 flex flex-wrap gap-2">
++              {BRANDS.map((brand) => (
++                <Link
++                  key={brand.slug}
++                  to={brand.path}
++                  className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
++                >
++                  {brand.slug === "on-running" ? "On running" : brand.name}
++                </Link>
++              ))}
++            </div>
++          </nav>
+           <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
+             <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+               Frequently asked questions
+@@ -352,17 +373,7 @@ function Landing() {
+         </section>
+       </main>
+ 
+-      <footer className="border-t border-border bg-card">
+-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-sm text-muted-foreground sm:flex-row sm:text-left">
+-          <p>
+-            <span className="font-display font-extrabold text-foreground">waggado</span> — find your
+-            perfect fit, Egypt 🇪🇬
+-          </p>
+-          <Link to="/search" className="font-semibold text-primary hover:underline">
+-            Search all shoes →
+-          </Link>
+-        </div>
+-      </footer>
++      <SiteFooter />
+     </div>
+   );
+ }
+diff --git a/src/routes/new-balance.tsx b/src/routes/new-balance.tsx
+new file mode 100644
+index 0000000..ab48cec
+--- /dev/null
++++ b/src/routes/new-balance.tsx
+@@ -0,0 +1,21 @@
++import { createServerFn } from "@tanstack/react-start";
++import { createFileRoute } from "@tanstack/react-router";
++import { BrandPage, buildBrandHead } from "@/components/brand-page";
++import { loadBrandData } from "@/lib/brand-data";
++import { getBrand } from "@/lib/brands";
++
++const brand = getBrand("new-balance")!;
++const getNewBalanceData = createServerFn({ method: "GET" }).handler(() =>
++  loadBrandData("new-balance"),
++);
++
++export const Route = createFileRoute("/new-balance")({
++  loader: () => getNewBalanceData(),
++  head: ({ loaderData }) => buildBrandHead(brand, loaderData),
++  staticData: { sitemap: true },
++  component: NewBalancePage,
++});
++
++function NewBalancePage() {
++  return <BrandPage brand={brand} data={Route.useLoaderData()} />;
++}
+diff --git a/src/routes/nike.tsx b/src/routes/nike.tsx
+new file mode 100644
+index 0000000..db581c4
+--- /dev/null
++++ b/src/routes/nike.tsx
+@@ -0,0 +1,19 @@
++import { createServerFn } from "@tanstack/react-start";
++import { createFileRoute } from "@tanstack/react-router";
++import { BrandPage, buildBrandHead } from "@/components/brand-page";
++import { loadBrandData } from "@/lib/brand-data";
++import { getBrand } from "@/lib/brands";
++
++const brand = getBrand("nike")!;
++const getNikeData = createServerFn({ method: "GET" }).handler(() => loadBrandData("nike"));
++
++export const Route = createFileRoute("/nike")({
++  loader: () => getNikeData(),
++  head: ({ loaderData }) => buildBrandHead(brand, loaderData),
++  staticData: { sitemap: true },
++  component: NikePage,
++});
++
++function NikePage() {
++  return <BrandPage brand={brand} data={Route.useLoaderData()} />;
++}
+diff --git a/src/routes/on-running.tsx b/src/routes/on-running.tsx
+new file mode 100644
+index 0000000..9387e83
+--- /dev/null
++++ b/src/routes/on-running.tsx
+@@ -0,0 +1,21 @@
++import { createServerFn } from "@tanstack/react-start";
++import { createFileRoute } from "@tanstack/react-router";
++import { BrandPage, buildBrandHead } from "@/components/brand-page";
++import { loadBrandData } from "@/lib/brand-data";
++import { getBrand } from "@/lib/brands";
++
++const brand = getBrand("on-running")!;
++const getOnRunningData = createServerFn({ method: "GET" }).handler(() =>
++  loadBrandData("on-running"),
++);
++
++export const Route = createFileRoute("/on-running")({
++  loader: () => getOnRunningData(),
++  head: ({ loaderData }) => buildBrandHead(brand, loaderData),
++  staticData: { sitemap: true },
++  component: OnRunningPage,
++});
++
++function OnRunningPage() {
++  return <BrandPage brand={brand} data={Route.useLoaderData()} />;
++}
+diff --git a/src/routes/puma.tsx b/src/routes/puma.tsx
+new file mode 100644
+index 0000000..b638fd4
+--- /dev/null
++++ b/src/routes/puma.tsx
+@@ -0,0 +1,19 @@
++import { createServerFn } from "@tanstack/react-start";
++import { createFileRoute } from "@tanstack/react-router";
++import { BrandPage, buildBrandHead } from "@/components/brand-page";
++import { loadBrandData } from "@/lib/brand-data";
++import { getBrand } from "@/lib/brands";
++
++const brand = getBrand("puma")!;
++const getPumaData = createServerFn({ method: "GET" }).handler(() => loadBrandData("puma"));
++
++export const Route = createFileRoute("/puma")({
++  loader: () => getPumaData(),
++  head: ({ loaderData }) => buildBrandHead(brand, loaderData),
++  staticData: { sitemap: true },
++  component: PumaPage,
++});
++
++function PumaPage() {
++  return <BrandPage brand={brand} data={Route.useLoaderData()} />;
++}
+diff --git a/src/routes/skechers.tsx b/src/routes/skechers.tsx
+new file mode 100644
+index 0000000..88088cf
+--- /dev/null
++++ b/src/routes/skechers.tsx
+@@ -0,0 +1,19 @@
++import { createServerFn } from "@tanstack/react-start";
++import { createFileRoute } from "@tanstack/react-router";
++import { BrandPage, buildBrandHead } from "@/components/brand-page";
++import { loadBrandData } from "@/lib/brand-data";
++import { getBrand } from "@/lib/brands";
++
++const brand = getBrand("skechers")!;
++const getSkechersData = createServerFn({ method: "GET" }).handler(() => loadBrandData("skechers"));
++
++export const Route = createFileRoute("/skechers")({
++  loader: () => getSkechersData(),
++  head: ({ loaderData }) => buildBrandHead(brand, loaderData),
++  staticData: { sitemap: true },
++  component: SkechersPage,
++});
++
++function SkechersPage() {
++  return <BrandPage brand={brand} data={Route.useLoaderData()} />;
++}
+diff --git a/src/test/brand-data.test.ts b/src/test/brand-data.test.ts
+new file mode 100644
+index 0000000..5bf5e00
+--- /dev/null
++++ b/src/test/brand-data.test.ts
+@@ -0,0 +1,70 @@
++import { describe, expect, it, vi } from "vitest";
++
++const rows = [
++  {
++    id: 1,
++    product_title: "Nike Air Force 1 White",
++    price: "3500",
++    product_image_src: "https://img/1.jpg",
++    product_url: "https://storea.com/p/1",
++    sizes: ["42"],
++    display_name: "A",
++    profile_pic_url: "https://pic/a.jpg",
++  },
++  {
++    id: 2,
++    product_title: "Nike Air Force 1 White",
++    price: "3200 EGP",
++    product_image_src: "https://img/2.jpg",
++    product_url: "https://storeb.myshopify.com/p/2",
++    sizes: ["41"],
++    display_name: "B",
++    profile_pic_url: null,
++  },
++  {
++    id: 3,
++    product_title: "Nike Dunk Low Panda",
++    price: "4100",
++    product_image_src: "https://img/3.jpg",
++    product_url: "https://storea.com/p/3",
++    sizes: ["44"],
++    display_name: "A",
++    profile_pic_url: "https://pic/a.jpg",
++  },
++];
++
++const filters: string[] = [];
++vi.mock("@/integrations/supabase/client", () => {
++  const builder: Record<string, unknown> = {};
++  for (const method of ["from", "select", "eq", "not", "neq", "or", "order"]) {
++    builder[method] = () => builder;
++  }
++  builder["ilike"] = (_column: string, value: string) => {
++    filters.push(value);
++    return builder;
++  };
++  builder["range"] = async () => ({ data: rows, error: null });
++  return { supabase: builder };
++});
++
++describe("loadBrandData", () => {
++  it("builds stats, grouped offers and models for a brand", async () => {
++    const { loadBrandData } = await import("@/lib/brand-data");
++    const result = await loadBrandData("nike");
++    expect(filters).toContain("%nike%");
++    expect(result.ok).toBe(true);
++    if (!result.ok) return;
++    expect(result.totalListings).toBe(3);
++    expect(result.sellerCount).toBe(2);
++    const airForce = result.products.find((p) => p.title === "Nike Air Force 1 White");
++    expect(airForce?.cheapestOffer.storeName).toBe("storeb");
++    expect(airForce?.cheapestOffer.price).toBe(3200);
++    expect(airForce?.stores).toHaveLength(2);
++    expect(result.models.map((m) => m.name)).toEqual(["Air Force 1", "Dunk"]);
++  });
++
++  it("returns ok:false for an unknown brand", async () => {
++    const { loadBrandData } = await import("@/lib/brand-data");
++    expect(await loadBrandData("unknown")).toEqual({ ok: false });
++  });
++});
+-- 
+2.43.0
+
