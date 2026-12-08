@@ -5,31 +5,13 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { BRANDS, type BrandConfig } from "@/lib/brands";
-import { getProductUrl, type BrandLoadResult } from "@/lib/brand-data";
-import { roundDownForDisplay } from "@/lib/site-stats";
+import { getProductUrl, type BrandLoadResult, type FeaturedProduct } from "@/lib/brand-data";
+import { formatCount, formatEGP, formatNumber, formatPrice } from "@/lib/format";
 
 const SITE_URL = "https://waggado.app";
 
 function disclaimer(brand: BrandConfig) {
   return `Listings come from independent online stores. waggado is a search tool: we don’t sell these products, we don’t verify that they are authentic, and prices and stock can change. We aren’t affiliated with ${brand.name}.`;
-}
-
-function formatNumber(value: number) {
-  return value.toLocaleString("en-US");
-}
-
-function formatCount(value: number) {
-  // Counts are rounded down so the page never overstates what is listed.
-  const rounded = roundDownForDisplay(value);
-  return rounded < value ? `${formatNumber(rounded)}+` : formatNumber(value);
-}
-
-function formatPrice(value: number) {
-  return Math.round(value).toLocaleString("en-US");
-}
-
-function formatEGP(value: number) {
-  return `EGP ${formatPrice(value)}`;
 }
 
 function brandLabel(brand: BrandConfig) {
@@ -156,6 +138,88 @@ function ProductImage({
   );
 }
 
+// Product cards with the seller's logo and name, so it is clear the store sells the shoe.
+export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {products.map((product, index) => {
+        const productUrl = getProductUrl(product.cheapestOffer.productUrl);
+        const storeName = product.cheapestOffer.storeName;
+        const storeInitial = Array.from(storeName)[0]?.toUpperCase() ?? "W";
+        const additionalStores = product.stores
+          .filter((store) => store.storeName !== storeName)
+          .slice(0, 3)
+          .map((store) => store.storeName);
+
+        return (
+          <article
+            key={product.key}
+            className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
+          >
+            <a
+              href={productUrl ?? undefined}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              aria-label={`View ${product.title} at ${storeName}`}
+              className={productUrl ? "cursor-pointer" : "cursor-default"}
+            >
+              <div className="aspect-square overflow-hidden bg-muted">
+                <ProductImage
+                  src={product.cheapestOffer.imageUrl}
+                  title={product.title}
+                  loading={index < 4 ? "eager" : "lazy"}
+                />
+              </div>
+            </a>
+            <div className="p-4">
+              <div className="mb-3 flex items-center gap-2">
+                <Avatar className="h-8 w-8 border border-border">
+                  <AvatarImage
+                    src={product.cheapestOffer.profilePicUrl ?? undefined}
+                    alt={`${storeName} logo`}
+                  />
+                  <AvatarFallback className="text-xs">{storeInitial}</AvatarFallback>
+                </Avatar>
+                <p className="line-clamp-1 text-sm text-muted-foreground">
+                  Sold by <span className="font-semibold text-foreground">{storeName}</span>
+                </p>
+              </div>
+              <h3 className="line-clamp-2 min-h-12 font-display font-bold text-foreground">
+                {product.title}
+              </h3>
+              <p className="mt-1 font-semibold text-primary">
+                {product.minPrice === product.maxPrice
+                  ? formatEGP(product.minPrice)
+                  : `${formatEGP(product.minPrice)}–${formatEGP(product.maxPrice)}`}
+              </p>
+              {product.stores.length > 1 && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {formatNumber(product.stores.length)} stores
+                </p>
+              )}
+              {additionalStores.length > 0 && (
+                <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
+                  Also at: {additionalStores.join(", ")}
+                </p>
+              )}
+              {productUrl && (
+                <a
+                  href={productUrl}
+                  target="_blank"
+                  rel="nofollow noopener noreferrer"
+                  className="mt-3 block text-sm font-semibold text-primary"
+                >
+                  View at {storeName} →
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 export function BrandPage({ brand, data }: { brand: BrandConfig; data: BrandLoadResult }) {
   const label = brandLabel(brand);
   const isAvailable = data.ok;
@@ -241,82 +305,7 @@ export function BrandPage({ brand, data }: { brand: BrandConfig; data: BrandLoad
               {label} shoes are temporarily unavailable. Please try again later.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {products.map((product, index) => {
-                const productUrl = getProductUrl(product.cheapestOffer.productUrl);
-                const storeName = product.cheapestOffer.storeName;
-                const storeInitial = Array.from(storeName)[0]?.toUpperCase() ?? "W";
-                const additionalStores = product.stores
-                  .filter((store) => store.storeName !== storeName)
-                  .slice(0, 3)
-                  .map((store) => store.storeName);
-
-                return (
-                  <article
-                    key={product.key}
-                    className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
-                  >
-                    <a
-                      href={productUrl ?? undefined}
-                      target="_blank"
-                      rel="nofollow noopener noreferrer"
-                      aria-label={`View ${product.title} at ${storeName}`}
-                      className={productUrl ? "cursor-pointer" : "cursor-default"}
-                    >
-                      <div className="aspect-square overflow-hidden bg-muted">
-                        <ProductImage
-                          src={product.cheapestOffer.imageUrl}
-                          title={product.title}
-                          loading={index < 4 ? "eager" : "lazy"}
-                        />
-                      </div>
-                    </a>
-                    <div className="p-4">
-                      <div className="mb-3 flex items-center gap-2">
-                        <Avatar className="h-8 w-8 border border-border">
-                          <AvatarImage
-                            src={product.cheapestOffer.profilePicUrl ?? undefined}
-                            alt={`${storeName} logo`}
-                          />
-                          <AvatarFallback className="text-xs">{storeInitial}</AvatarFallback>
-                        </Avatar>
-                        <p className="line-clamp-1 text-sm text-muted-foreground">
-                          Sold by <span className="font-semibold text-foreground">{storeName}</span>
-                        </p>
-                      </div>
-                      <h3 className="line-clamp-2 min-h-12 font-display font-bold text-foreground">
-                        {product.title}
-                      </h3>
-                      <p className="mt-1 font-semibold text-primary">
-                        {product.minPrice === product.maxPrice
-                          ? formatEGP(product.minPrice)
-                          : `${formatEGP(product.minPrice)}–${formatEGP(product.maxPrice)}`}
-                      </p>
-                      {product.stores.length > 1 && (
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          {formatNumber(product.stores.length)} stores
-                        </p>
-                      )}
-                      {additionalStores.length > 0 && (
-                        <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
-                          Also at: {additionalStores.join(", ")}
-                        </p>
-                      )}
-                      {productUrl && (
-                        <a
-                          href={productUrl}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="mt-3 block text-sm font-semibold text-primary"
-                        >
-                          View at {storeName} →
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+            <ProductGrid products={products} />
           )}
         </section>
 

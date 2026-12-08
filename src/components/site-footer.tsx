@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { BRANDS } from "@/lib/brands";
+import { CATEGORIES } from "@/lib/categories";
 
 export function SiteFooter() {
   return (
@@ -14,6 +15,18 @@ export function SiteFooter() {
               <li key={brand.slug}>
                 <Link to={brand.path} className="hover:text-primary hover:underline">
                   {brand.slug === "on-running" ? "On running" : brand.name} shoes in Egypt
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Shoe types" className="mt-6">
+          <p className="mb-3 font-display font-bold text-foreground">Compare shoe prices by type</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {CATEGORIES.map((category) => (
+              <li key={category.slug}>
+                <Link to={category.path} className="hover:text-primary hover:underline">
+                  {category.name} in Egypt
                 </Link>
               </li>
             ))}

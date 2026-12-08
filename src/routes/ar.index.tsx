@@ -106,14 +106,17 @@ function ArabicLanding() {
       : {}),
   });
 
-  const types = [
-    ["جزم رياضية", "sneaker"],
-    ["صنادل", "sandal"],
-    ["شباشب", "slide"],
-    ["بوت", "boot"],
-    ["جزم جري", "running"],
-    ["كلوج", "clog"],
+  // Tiles with a category page link there; the rest open a search.
+  const types: [string, string, string | null][] = [
+    ["جزم رياضية", "sneaker", null],
+    ["صنادل", "sandal", "/sandals"],
+    ["شباشب", "slide", "/slippers"],
+    ["بوت", "boot", "/boots"],
+    ["جزم جري", "running", "/running-shoes"],
+    ["كلوج", "clog", "/clogs"],
   ];
+  const tileClass =
+    "group flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-primary/20 bg-accent p-4 text-center font-bold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground";
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
@@ -162,12 +165,19 @@ function ArabicLanding() {
         <section className="mx-auto max-w-6xl px-4 py-12">
           <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">اختار من الأقسام</h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {types.map(([label, term]) => (
-              <Link key={label} to="/search" search={{ q: term }} className="group flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-primary/20 bg-accent p-4 text-center font-bold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
-                <Footprints className="h-6 w-6 text-primary group-hover:text-primary-foreground" />
-                {label}
-              </Link>
-            ))}
+            {types.map(([label, term, path]) =>
+              path ? (
+                <Link key={label} to={path} className={tileClass}>
+                  <Footprints className="h-6 w-6 text-primary group-hover:text-primary-foreground" />
+                  {label}
+                </Link>
+              ) : (
+                <Link key={label} to="/search" search={{ q: term }} className={tileClass}>
+                  <Footprints className="h-6 w-6 text-primary group-hover:text-primary-foreground" />
+                  {label}
+                </Link>
+              ),
+            )}
           </div>
         </section>
 

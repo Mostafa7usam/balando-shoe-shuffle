@@ -6,6 +6,7 @@ import { ArrowRight, BadgeCheck, SlidersHorizontal, Store, Tag } from "lucide-re
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BRANDS } from "@/lib/brands";
+import { CATEGORIES } from "@/lib/categories";
 import { HeroCollage } from "@/components/hero-collage";
 import { HeroSearch } from "@/components/hero-search";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
@@ -323,6 +324,25 @@ function Landing() {
                   className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
                 >
                   {brand.slug === "on-running" ? "On running" : brand.name}
+                </Link>
+              ))}
+            </div>
+          </nav>
+          <nav aria-label="Shop by shoe type" className="mx-auto max-w-6xl px-4 pb-8 pt-4">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Compare prices by shoe type
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              Running shoes, slippers, clogs, boots and sandals from stores across Egypt.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {CATEGORIES.map((category) => (
+                <Link
+                  key={category.slug}
+                  to={category.path}
+                  className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                >
+                  {category.name}
                 </Link>
               ))}
             </div>
