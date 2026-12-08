@@ -4,6 +4,8 @@ import { useState } from "react";
 import { createServerFn } from "@tanstack/react-start";
 import { ArrowRight, BadgeCheck, SlidersHorizontal, Store, Tag } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { BRANDS } from "@/lib/brands";
 import { HeroCollage } from "@/components/hero-collage";
 import { HeroSearch } from "@/components/hero-search";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
@@ -306,6 +308,25 @@ function Landing() {
               </p>
             )}
           </div>
+          <nav aria-label="Shop by brand" className="mx-auto max-w-6xl px-4 pb-8 pt-4">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Compare prices by brand
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              Live price guides for the brands Egyptians search for most.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {BRANDS.map((brand) => (
+                <Link
+                  key={brand.slug}
+                  to={brand.path}
+                  className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                >
+                  {brand.slug === "on-running" ? "On running" : brand.name}
+                </Link>
+              ))}
+            </div>
+          </nav>
           <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               Frequently asked questions
@@ -352,17 +373,7 @@ function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-sm text-muted-foreground sm:flex-row sm:text-left">
-          <p>
-            <span className="font-display font-extrabold text-foreground">waggado</span> — find your
-            perfect fit, Egypt 🇪🇬
-          </p>
-          <Link to="/search" className="font-semibold text-primary hover:underline">
-            Search all shoes →
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

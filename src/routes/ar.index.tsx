@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
+import { BRANDS } from "@/lib/brands";
 import { ArrowLeft, BadgeCheck, Footprints, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { HeroCollage } from "@/components/hero-collage";
 import { HeroSearch } from "@/components/hero-search";
@@ -105,13 +106,6 @@ function ArabicLanding() {
       : {}),
   });
 
-  const brands: Array<[string, string]> = [
-    ["اديداس", "/adidas"],
-    ["نايك", "/search?q=nike"],
-    ["بوما", "/search?q=puma"],
-    ["اسكيتشرز", "/search?q=skechers"],
-    ["اسيكس", "/search?q=asics"],
-  ];
   const types = [
     ["جزم رياضية", "sneaker"],
     ["صنادل", "sandal"],
@@ -156,16 +150,10 @@ function ArabicLanding() {
           <div className="mx-auto max-w-6xl px-4 py-10">
             <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">ماركات مشهورة</h2>
             <div className="mt-5 flex flex-wrap gap-2">
-              {brands.map(([label, href]) => (
-                href === "/adidas" ? (
-                  <Link key={label} to="/adidas" className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
-                    {label}
-                  </Link>
-                ) : (
-                  <Link key={label} to="/search" search={{ q: href.split("q=")[1] }} className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
-                    {label}
-                  </Link>
-                )
+              {BRANDS.map((brand) => (
+                <Link key={brand.slug} to={brand.path} className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
+                  {brand.arName}
+                </Link>
               ))}
             </div>
           </div>

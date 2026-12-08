@@ -58,7 +58,10 @@ export async function fetchSearchPage({
       { count: "exact" },
     )
     .eq("footwear", true);
-  if (searchTerm) query = query.ilike("product_title", `%${searchTerm}%`);
+  // Match every word, in any order, so "nike air force" finds "Air Force 1 Nike".
+  for (const word of searchTerm.split(/\s+/).filter(Boolean).slice(0, 6)) {
+    query = query.ilike("product_title", `%${word}%`);
+  }
   if (size) query = query.contains("sizes", [size]);
   if (colors.length > 0) query = query.overlaps("colors", colors);
   if (minPrice) query = query.gte("price", Number(minPrice));
