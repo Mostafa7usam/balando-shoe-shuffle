@@ -40,14 +40,19 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
               ? `${product.price_egp.toLocaleString("en-US")} جنيه`
               : `EGP ${product.price_egp.toLocaleString("en-EG")}`;
           return (
-            <a
+            <div
               key={product.id}
-              href={url ?? undefined}
-              target={url ? "_blank" : undefined}
-              rel={url ? "nofollow noopener noreferrer" : undefined}
-              aria-label={product.title}
-              className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
+              className="relative group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
             >
+              {url && (
+                <a
+                  href={url ?? undefined}
+                  target={url ? "_blank" : undefined}
+                  rel={url ? "nofollow noopener noreferrer" : undefined}
+                  aria-label={product.title}
+                  className="absolute inset-0 z-[1] rounded-2xl"
+                />
+              )}
               <div className="aspect-square overflow-hidden bg-muted">
                 <img
                   src={product.image_url ?? undefined}
@@ -61,13 +66,14 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
                 <p className="text-sm font-bold text-primary">{price}</p>
                 <SellerBadge
                   name={getSellerName(product.product_url, product.display_name, lang)}
+                  productUrl={product.product_url}
                   logoUrl={product.profile_pic_url}
                   lang={lang}
                   size="compact"
                   className="mt-1.5"
                 />
               </div>
-            </a>
+            </div>
           );
         })}
       </div>

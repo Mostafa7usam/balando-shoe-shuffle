@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
@@ -409,14 +409,19 @@ function SearchPage() {
               {products.map((p, index) => {
                 const productUrl = getProductUrl(p.product_url);
                 return (
-                  <a
+                  <div
                     key={p.id}
-                    href={productUrl ?? undefined}
-                    aria-label={`View ${p.title}${productUrl ? " product page" : ""}`}
-                    className={`group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
+                    className={`relative group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
                       productUrl ? "cursor-pointer" : "cursor-default"
                     }`}
                   >
+                    {productUrl && (
+                      <a
+                        href={productUrl ?? undefined}
+                        aria-label={`View ${p.title}${productUrl ? " product page" : ""}`}
+                        className="absolute inset-0 z-[1] rounded-2xl"
+                      />
+                    )}
                     <div className="aspect-square overflow-hidden bg-muted">
                       <ProductImage
                         src={p.image_url}
@@ -448,6 +453,7 @@ function SearchPage() {
                       )}
                       <SellerBadge
                         name={getSellerName(p.product_url, p.display_name)}
+                        productUrl={p.product_url}
                         logoUrl={p.profile_pic_url}
                         className="mt-3"
                       />
@@ -455,7 +461,7 @@ function SearchPage() {
                         <p className="mt-3 text-sm font-semibold text-primary">View product →</p>
                       )}
                     </div>
-                  </a>
+                  </div>
                 );
               })}
             </div>
@@ -525,7 +531,10 @@ function SearchPage() {
 
       <footer className="mt-12 border-t border-border bg-card">
         <div className="mx-auto max-w-6xl px-4 py-6 text-center text-sm text-muted-foreground">
-          waggado — find your perfect fit, Egypt 🇪🇬
+          waggado — find your perfect fit, Egypt 🇪🇬 ·{" "}
+          <Link to="/sellers" className="font-semibold text-primary hover:underline">
+            All shoe stores
+          </Link>
         </div>
       </footer>
     </div>

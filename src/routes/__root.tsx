@@ -11,7 +11,13 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { createServerFn } from "@tanstack/react-start";
 import appCss from "../styles.css?url";
+import { fetchSellers } from "../lib/sellers";
+import { SellersProvider } from "../lib/sellers-context";
+
+// Seller list for Instagram links on product cards (cached for an hour on the server).
+const getSellers = createServerFn({ method: "GET" }).handler(() => fetchSellers());
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -102,6 +108,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
+  loader: () => getSellers(),
+  staleTime: 60 * 60 * 1000,
   staticData: { sitemap: false },
   shellComponent: RootShell,
   component: RootComponent,
@@ -142,11 +150,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const sellers = Route.useLoaderData() ?? [];
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <SellersProvider sellers={sellers}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </SellersProvider>
     </QueryClientProvider>
   );
 }

@@ -41,6 +41,9 @@ export function SiteFooter() {
             <Link to="/ar" className="font-semibold text-primary hover:underline">
               العربية
             </Link>
+            <Link to="/sellers" className="font-semibold text-primary hover:underline">
+              All shoe stores
+            </Link>
             <Link to="/search" className="font-semibold text-primary hover:underline">
               Search all shoes →
             </Link>

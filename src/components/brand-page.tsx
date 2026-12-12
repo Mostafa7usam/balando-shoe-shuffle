@@ -173,6 +173,7 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
             <div className="p-4">
               <SellerBadge
                 name={storeName}
+                productUrl={product.cheapestOffer.productUrl}
                 logoUrl={product.cheapestOffer.profilePicUrl}
                 className="mb-3"
               />
