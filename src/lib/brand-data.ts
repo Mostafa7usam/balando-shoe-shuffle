@@ -59,7 +59,7 @@ export type BrandLoadResult = BrandData | { ok: false };
 const brandCache = new Map<string, { expiresAt: number; data: BrandData }>();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function applyBaseFilters(q: any, match: string) {
+export function applyBaseFilters(q: any, match: string) {
   return q
     .eq("footwear", true)
     .ilike("product_title", `%${match}%`)
@@ -217,13 +217,21 @@ function groupFeaturedProducts(
 }
 
 export function buildBrandResult(brand: BrandConfig, rows: ProductRow[]): BrandData {
+  return buildListingResult(brand.models, rows);
+}
+
+// Shared by brand and category pages: stats, model/type breakdown and featured products.
+export function buildListingResult(
+  modelsConfig: readonly BrandModel[],
+  rows: ProductRow[],
+): BrandData {
   const prices = rows
     .map((row) => parsePrice(row.price))
     .filter((price): price is number => price !== null);
   const sellers = new Set(
     rows.map((row) => getStoreName(row.product_url)).filter((name): name is string => !!name),
   );
-  const models: ModelStats[] = brand.models
+  const models: ModelStats[] = modelsConfig
     .map(({ name, term }) => {
       const modelRows = rows.filter((row) => row.product_title.toLowerCase().includes(term));
       const modelPrices = modelRows
@@ -247,7 +255,7 @@ export function buildBrandResult(brand: BrandConfig, rows: ProductRow[]): BrandD
     p90: percentile(prices, 0.9),
     median: median(prices) ?? 0,
     models,
-    products: groupFeaturedProducts(rows, brand.models),
+    products: groupFeaturedProducts(rows, modelsConfig),
   };
 }
 
@@ -258,31 +266,8 @@ export async function loadBrandData(slug: string): Promise<BrandLoadResult> {
   if (cached && cached.expiresAt > Date.now()) return cached.data;
 
   try {
-    const rows: ProductRow[] = [];
-
-    for (let page = 0; page < MAX_PAGES; page += 1) {
-      const start = page * PAGE_SIZE;
-      const { data, error } = await applyBaseFilters(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase as any)
-          .from("scraper_products")
-          .select(
-            "id, product_title, price, product_image_src, product_url, sizes, display_name, profile_pic_url",
-          ),
-        brand.match,
-      )
-        .order("id", { ascending: true })
-        .range(start, start + PAGE_SIZE - 1);
-
-      if (error) {
-        console.error(`Could not load ${brand.name} listings:`, error);
-        return { ok: false };
-      }
-
-      const pageRows = (data as ProductRow[] | null) ?? [];
-      rows.push(...pageRows);
-      if (pageRows.length < PAGE_SIZE) break;
-    }
+    const rows = await fetchListingRows(brand.match, brand.name);
+    if (!rows) return { ok: false };
 
     const result = buildBrandResult(brand, rows);
     brandCache.set(brand.slug, { expiresAt: Date.now() + CACHE_DURATION_MS, data: result });
@@ -291,4 +276,35 @@ export async function loadBrandData(slug: string): Promise<BrandLoadResult> {
     console.error(`Could not load ${brand.name} page data:`, error);
     return { ok: false };
   }
+}
+
+// Loads every matching listing (paged) for one lower-case title match.
+export async function fetchListingRows(match: string, label: string): Promise<ProductRow[] | null> {
+  const rows: ProductRow[] = [];
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const start = page * PAGE_SIZE;
+    const { data, error } = await applyBaseFilters(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (supabase as any)
+        .from("scraper_products")
+        .select(
+          "id, product_title, price, product_image_src, product_url, sizes, display_name, profile_pic_url",
+        ),
+      match,
+    )
+      .order("id", { ascending: true })
+      .range(start, start + PAGE_SIZE - 1);
+
+    if (error) {
+      console.error(`Could not load ${label} listings:`, error);
+      return null;
+    }
+
+    const pageRows = (data as ProductRow[] | null) ?? [];
+    rows.push(...pageRows);
+    if (pageRows.length < PAGE_SIZE) break;
+  }
+
+  return rows;
 }
