@@ -1,4 +1,6 @@
 import type { TrendingProduct } from "@/lib/trending";
+import { SellerBadge } from "@/components/seller-badge";
+import { getSellerName } from "@/lib/seller";
 
 type HeroCollageProps = {
   products: TrendingProduct[];
@@ -55,7 +57,16 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
                   className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-              <p className="px-3 py-2 text-sm font-bold text-primary">{price}</p>
+              <div className="px-3 py-2">
+                <p className="text-sm font-bold text-primary">{price}</p>
+                <SellerBadge
+                  name={getSellerName(product.product_url, product.display_name, lang)}
+                  logoUrl={product.profile_pic_url}
+                  lang={lang}
+                  size="compact"
+                  className="mt-1.5"
+                />
+              </div>
             </a>
           );
         })}

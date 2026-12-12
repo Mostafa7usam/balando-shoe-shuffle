@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getBrand, type BrandConfig, type BrandModel } from "@/lib/brands";
+import { getStoreName } from "@/lib/seller";
 
 const FEATURED_PRODUCT_COUNT = 24;
 const PAGE_SIZE = 1000;
@@ -73,20 +74,6 @@ export function applyBaseFilters(q: any, match: string) {
 function parsePrice(value: number | string | null) {
   const parsed = Number(String(value ?? "").replace(/[^0-9.]/g, ""));
   return parsed > 0 ? parsed : null;
-}
-
-function getStoreName(value: string | null) {
-  if (!value) return null;
-
-  try {
-    const hostname = new URL(value).hostname.toLowerCase().replace(/^www\./, "");
-    if (hostname.endsWith(".myshopify.com")) {
-      return hostname.slice(0, -".myshopify.com".length);
-    }
-    return hostname || null;
-  } catch {
-    return null;
-  }
 }
 
 export function getProductUrl(value: string | null) {

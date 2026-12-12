@@ -1,0 +1,396 @@
+From 92dffc29306f502b1f72a34eb43e17aba51c5826 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:35:19 +0200
+Subject: [PATCH] Show seller and an authenticity note on every shoe card
+
+New shared SellerBadge (seller logo + "Sold by <store>" + "waggado doesn't
+verify authenticity", Arabic version included) used everywhere a shoe is shown:
+brand and category pages, search results, the EN homepage carousel, the AR
+homepage trending grid and the hero tiles (EN + AR), which showed no seller
+before. The seller name now comes from the store's web domain everywhere,
+falling back to the Instagram display name, so it is always shown.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LBYgFkHFHzcoEhyyusNYuP
+---
+ src/components/brand-page.tsx   | 20 ++++---------
+ src/components/hero-collage.tsx | 13 ++++++++-
+ src/components/seller-badge.tsx | 50 +++++++++++++++++++++++++++++++++
+ src/lib/brand-data.ts           | 15 +---------
+ src/lib/seller.ts               | 29 +++++++++++++++++++
+ src/routes/ar.index.tsx         |  3 ++
+ src/routes/index.tsx            | 26 +++++------------
+ src/routes/search.tsx           | 26 +++++------------
+ src/test/seller-badge.test.tsx  | 35 +++++++++++++++++++++++
+ 9 files changed, 150 insertions(+), 67 deletions(-)
+ create mode 100644 src/components/seller-badge.tsx
+ create mode 100644 src/lib/seller.ts
+ create mode 100644 src/test/seller-badge.test.tsx
+
+diff --git a/src/components/brand-page.tsx b/src/components/brand-page.tsx
+index 9a0bb15..5d796c1 100644
+--- a/src/components/brand-page.tsx
++++ b/src/components/brand-page.tsx
+@@ -3,7 +3,7 @@ import { useState } from "react";
+ import { ArrowRight } from "lucide-react";
+ import { SiteHeader } from "@/components/site-header";
+ import { SiteFooter } from "@/components/site-footer";
+-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++import { SellerBadge } from "@/components/seller-badge";
+ import { BRANDS, type BrandConfig } from "@/lib/brands";
+ import { getProductUrl, type BrandLoadResult, type FeaturedProduct } from "@/lib/brand-data";
+ import { formatCount, formatEGP, formatNumber, formatPrice } from "@/lib/format";
+@@ -145,7 +145,6 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
+       {products.map((product, index) => {
+         const productUrl = getProductUrl(product.cheapestOffer.productUrl);
+         const storeName = product.cheapestOffer.storeName;
+-        const storeInitial = Array.from(storeName)[0]?.toUpperCase() ?? "W";
+         const additionalStores = product.stores
+           .filter((store) => store.storeName !== storeName)
+           .slice(0, 3)
+@@ -172,18 +171,11 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
+               </div>
+             </a>
+             <div className="p-4">
+-              <div className="mb-3 flex items-center gap-2">
+-                <Avatar className="h-8 w-8 border border-border">
+-                  <AvatarImage
+-                    src={product.cheapestOffer.profilePicUrl ?? undefined}
+-                    alt={`${storeName} logo`}
+-                  />
+-                  <AvatarFallback className="text-xs">{storeInitial}</AvatarFallback>
+-                </Avatar>
+-                <p className="line-clamp-1 text-sm text-muted-foreground">
+-                  Sold by <span className="font-semibold text-foreground">{storeName}</span>
+-                </p>
+-              </div>
++              <SellerBadge
++                name={storeName}
++                logoUrl={product.cheapestOffer.profilePicUrl}
++                className="mb-3"
++              />
+               <h3 className="line-clamp-2 min-h-12 font-display font-bold text-foreground">
+                 {product.title}
+               </h3>
+diff --git a/src/components/hero-collage.tsx b/src/components/hero-collage.tsx
+index 5e1c3a1..8748786 100644
+--- a/src/components/hero-collage.tsx
++++ b/src/components/hero-collage.tsx
+@@ -1,4 +1,6 @@
+ import type { TrendingProduct } from "@/lib/trending";
++import { SellerBadge } from "@/components/seller-badge";
++import { getSellerName } from "@/lib/seller";
+ 
+ type HeroCollageProps = {
+   products: TrendingProduct[];
+@@ -55,7 +57,16 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
+                   className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                 />
+               </div>
+-              <p className="px-3 py-2 text-sm font-bold text-primary">{price}</p>
++              <div className="px-3 py-2">
++                <p className="text-sm font-bold text-primary">{price}</p>
++                <SellerBadge
++                  name={getSellerName(product.product_url, product.display_name, lang)}
++                  logoUrl={product.profile_pic_url}
++                  lang={lang}
++                  size="compact"
++                  className="mt-1.5"
++                />
++              </div>
+             </a>
+           );
+         })}
+diff --git a/src/components/seller-badge.tsx b/src/components/seller-badge.tsx
+new file mode 100644
+index 0000000..1cbc420
+--- /dev/null
++++ b/src/components/seller-badge.tsx
+@@ -0,0 +1,50 @@
++import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++
++type SellerBadgeProps = {
++  name: string;
++  logoUrl: string | null | undefined;
++  lang?: "en" | "ar";
++  // "compact" is for small tiles such as the hero collage.
++  size?: "default" | "compact";
++  className?: string;
++};
++
++// Seller logo + name and a short authenticity note. Shown on every product card
++// so it is clear the shoe is sold by an independent store, not by waggado.
++export function SellerBadge({
++  name,
++  logoUrl,
++  lang = "en",
++  size = "default",
++  className = "",
++}: SellerBadgeProps) {
++  const compact = size === "compact";
++  const initial = Array.from(name)[0]?.toUpperCase() ?? "W";
++  const soldBy = lang === "ar" ? "البيع من" : "Sold by";
++  const note =
++    lang === "ar" ? "waggado مش بيتأكد إن المنتج أصلي" : "waggado doesn’t verify authenticity";
++
++  return (
++    <div className={className}>
++      <div className="flex items-center gap-2">
++        <Avatar className={`${compact ? "h-6 w-6" : "h-8 w-8"} shrink-0 border border-border`}>
++          <AvatarImage src={logoUrl?.trim() || undefined} alt={`${name} logo`} />
++          <AvatarFallback className="text-xs">{initial}</AvatarFallback>
++        </Avatar>
++        <div className="min-w-0 leading-tight">
++          <p className="text-[11px] text-muted-foreground">{soldBy}</p>
++          <p
++            dir="ltr"
++            title={name}
++            className={`truncate text-start font-semibold text-foreground ${compact ? "text-xs" : "text-xs sm:text-sm"}`}
++          >
++            {name}
++          </p>
++        </div>
++      </div>
++      <p className={`mt-1 text-muted-foreground ${compact ? "text-[10px]" : "text-[11px]"}`}>
++        {note}
++      </p>
++    </div>
++  );
++}
+diff --git a/src/lib/brand-data.ts b/src/lib/brand-data.ts
+index d8c69d0..b7adf77 100644
+--- a/src/lib/brand-data.ts
++++ b/src/lib/brand-data.ts
+@@ -1,5 +1,6 @@
+ import { supabase } from "@/integrations/supabase/client";
+ import { getBrand, type BrandConfig, type BrandModel } from "@/lib/brands";
++import { getStoreName } from "@/lib/seller";
+ 
+ const FEATURED_PRODUCT_COUNT = 24;
+ const PAGE_SIZE = 1000;
+@@ -75,20 +76,6 @@ function parsePrice(value: number | string | null) {
+   return parsed > 0 ? parsed : null;
+ }
+ 
+-function getStoreName(value: string | null) {
+-  if (!value) return null;
+-
+-  try {
+-    const hostname = new URL(value).hostname.toLowerCase().replace(/^www\./, "");
+-    if (hostname.endsWith(".myshopify.com")) {
+-      return hostname.slice(0, -".myshopify.com".length);
+-    }
+-    return hostname || null;
+-  } catch {
+-    return null;
+-  }
+-}
+-
+ export function getProductUrl(value: string | null) {
+   if (!value) return null;
+ 
+diff --git a/src/lib/seller.ts b/src/lib/seller.ts
+new file mode 100644
+index 0000000..c262b50
+--- /dev/null
++++ b/src/lib/seller.ts
+@@ -0,0 +1,29 @@
++// Seller identity shown next to every shoe, so visitors can see the store sells it, not waggado.
++
++// Store name from the product's web address (e.g. "parosstore.com"). Instagram
++// display names are often bios, so the domain is the more reliable label.
++export function getStoreName(value: string | null) {
++  if (!value) return null;
++
++  try {
++    const hostname = new URL(value).hostname.toLowerCase().replace(/^www\./, "");
++    if (hostname.endsWith(".myshopify.com")) {
++      return hostname.slice(0, -".myshopify.com".length);
++    }
++    return hostname || null;
++  } catch {
++    return null;
++  }
++}
++
++export function getSellerName(
++  productUrl: string | null,
++  displayName: string | null | undefined,
++  lang: "en" | "ar" = "en",
++) {
++  return (
++    getStoreName(productUrl) ||
++    displayName?.trim() ||
++    (lang === "ar" ? "متجر مستقل" : "Independent store")
++  );
++}
+diff --git a/src/routes/ar.index.tsx b/src/routes/ar.index.tsx
+index 9a2b804..3f04be6 100644
+--- a/src/routes/ar.index.tsx
++++ b/src/routes/ar.index.tsx
+@@ -4,6 +4,8 @@ import { createServerFn } from "@tanstack/react-start";
+ import { BRANDS } from "@/lib/brands";
+ import { ArrowLeft, BadgeCheck, Footprints, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
+ import { HeroCollage } from "@/components/hero-collage";
++import { SellerBadge } from "@/components/seller-badge";
++import { getSellerName } from "@/lib/seller";
+ import { HeroSearch } from "@/components/hero-search";
+ import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
+ import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
+@@ -209,6 +211,7 @@ function ArabicLanding() {
+                         <p className="text-xs font-semibold text-muted-foreground">Trending: {product.trending_query}</p>
+                         <h3 dir="ltr" className="mt-1 line-clamp-2 min-h-12 text-start font-display font-bold text-foreground">{product.title}</h3>
+                         <p className="mt-1 font-semibold text-primary">{formatEGP(product.price_egp)}</p>
++                        <SellerBadge name={getSellerName(product.product_url, product.display_name, "ar")} logoUrl={product.profile_pic_url} lang="ar" className="mt-3" />
+                         {productUrl && <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">شوف المنتج <ArrowLeft className="h-4 w-4" /></p>}
+                       </div>
+                     </a>
+diff --git a/src/routes/index.tsx b/src/routes/index.tsx
+index 22b6a90..00be6f0 100644
+--- a/src/routes/index.tsx
++++ b/src/routes/index.tsx
+@@ -18,7 +18,8 @@ import {
+   CarouselNext,
+   CarouselPrevious,
+ } from "@/components/ui/carousel";
+-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++import { SellerBadge } from "@/components/seller-badge";
++import { getSellerName } from "@/lib/seller";
+ 
+ const getTrending = createServerFn({ method: "GET" }).handler(fetchTrending);
+ const getSiteStats = createServerFn({ method: "GET" }).handler(fetchSiteStats);
+@@ -246,8 +247,6 @@ function Landing() {
+                 <CarouselContent className="-ml-3">
+                   {trendingProducts.map((product) => {
+                     const productUrl = getProductUrl(product.product_url);
+-                    const displayName = product.display_name?.trim() || null;
+-                    const profilePicUrl = product.profile_pic_url?.trim() || null;
+                     return (
+                       <CarouselItem
+                         key={product.id}
+@@ -273,22 +272,11 @@ function Landing() {
+                             <p className="mt-1 font-semibold text-primary">
+                               {formatEGP(product.price_egp)}
+                             </p>
+-                            {(displayName || profilePicUrl) && (
+-                              <div className="mt-3 flex items-center gap-2">
+-                                <Avatar className="h-8 w-8">
+-                                  <AvatarImage
+-                                    src={profilePicUrl ?? undefined}
+-                                    alt={displayName ?? "Business"}
+-                                  />
+-                                  <AvatarFallback className="text-xs">
+-                                    {displayName?.slice(0, 1).toUpperCase() || "B"}
+-                                  </AvatarFallback>
+-                                </Avatar>
+-                                <p className="line-clamp-1 text-sm text-muted-foreground">
+-                                  {displayName ?? "Business"}
+-                                </p>
+-                              </div>
+-                            )}
++                            <SellerBadge
++                              name={getSellerName(product.product_url, product.display_name)}
++                              logoUrl={product.profile_pic_url}
++                              className="mt-3"
++                            />
+                             {productUrl && (
+                               <p className="mt-3 text-sm font-semibold text-primary">
+                                 View product →
+diff --git a/src/routes/search.tsx b/src/routes/search.tsx
+index 7294d88..b896b04 100644
+--- a/src/routes/search.tsx
++++ b/src/routes/search.tsx
+@@ -5,7 +5,8 @@ import { SiteHeader } from "@/components/site-header";
+ import { Search, X } from "lucide-react";
+ import { z } from "zod";
+ import { fetchSearchPage } from "@/lib/search-products";
+-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++import { SellerBadge } from "@/components/seller-badge";
++import { getSellerName } from "@/lib/seller";
+ import {
+   Pagination,
+   PaginationContent,
+@@ -407,8 +408,6 @@ function SearchPage() {
+             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+               {products.map((p, index) => {
+                 const productUrl = getProductUrl(p.product_url);
+-                const displayName = p.display_name?.trim() || null;
+-                const profilePicUrl = p.profile_pic_url?.trim() || null;
+                 return (
+                   <a
+                     key={p.id}
+@@ -447,25 +446,14 @@ function SearchPage() {
+                           Sizes: {(p.sizes ?? []).join(", ")}
+                         </p>
+                       )}
++                      <SellerBadge
++                        name={getSellerName(p.product_url, p.display_name)}
++                        logoUrl={p.profile_pic_url}
++                        className="mt-3"
++                      />
+                       {productUrl && (
+                         <p className="mt-3 text-sm font-semibold text-primary">View product →</p>
+                       )}
+-                      {(displayName || profilePicUrl) && (
+-                        <div className="mt-3 flex items-center gap-2">
+-                          <Avatar className="h-8 w-8">
+-                            <AvatarImage
+-                              src={profilePicUrl ?? undefined}
+-                              alt={displayName ?? "Business"}
+-                            />
+-                            <AvatarFallback className="text-xs">
+-                              {displayName?.slice(0, 1).toUpperCase() || "B"}
+-                            </AvatarFallback>
+-                          </Avatar>
+-                          <p className="line-clamp-1 text-sm text-muted-foreground">
+-                            {displayName ?? "Business"}
+-                          </p>
+-                        </div>
+-                      )}
+                     </div>
+                   </a>
+                 );
+diff --git a/src/test/seller-badge.test.tsx b/src/test/seller-badge.test.tsx
+new file mode 100644
+index 0000000..a2045c1
+--- /dev/null
++++ b/src/test/seller-badge.test.tsx
+@@ -0,0 +1,35 @@
++import { describe, expect, it } from "vitest";
++import { renderToStaticMarkup } from "react-dom/server";
++import { SellerBadge } from "@/components/seller-badge";
++import { getSellerName } from "@/lib/seller";
++
++describe("getSellerName", () => {
++  it("prefers the store domain over the Instagram display name", () => {
++    expect(getSellerName("https://www.parosstore.com/p/1", "THE ONLY ACCOUNT ©️")).toBe(
++      "parosstore.com",
++    );
++    expect(getSellerName("https://storeb.myshopify.com/p/2", null)).toBe("storeb");
++  });
++
++  it("falls back to the display name, then a generic label", () => {
++    expect(getSellerName(null, " Motion ")).toBe("Motion");
++    expect(getSellerName(null, null)).toBe("Independent store");
++    expect(getSellerName("not a url", "", "ar")).toBe("متجر مستقل");
++  });
++});
++
++describe("SellerBadge", () => {
++  it("shows the seller and the authenticity note in English", () => {
++    const html = renderToStaticMarkup(<SellerBadge name="parosstore.com" logoUrl={null} />);
++    expect(html).toContain("parosstore.com");
++    expect(html).toContain("Sold by");
++    expect(html).toContain("waggado doesn’t verify authenticity");
++  });
++
++  it("shows the Arabic note", () => {
++    const html = renderToStaticMarkup(
++      <SellerBadge name="parosstore.com" logoUrl={null} lang="ar" />,
++    );
++    expect(html).toContain("waggado مش بيتأكد إن المنتج أصلي");
++  });
++});
+-- 
+2.43.0
+
