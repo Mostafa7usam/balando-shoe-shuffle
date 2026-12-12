@@ -2,13 +2,21 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { BRANDS } from "@/lib/brands";
-import { ArrowLeft, BadgeCheck, Footprints, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Footprints,
+  Search,
+  ShoppingBag,
+  SlidersHorizontal,
+} from "lucide-react";
 import { HeroCollage } from "@/components/hero-collage";
 import { SellerBadge } from "@/components/seller-badge";
 import { getSellerName } from "@/lib/seller";
 import { HeroSearch } from "@/components/hero-search";
 import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
+import { LogoMark } from "@/components/logo-mark";
 
 const getTrending = createServerFn({ method: "GET" }).handler(fetchTrending);
 const getSiteStats = createServerFn({ method: "GET" }).handler(fetchSiteStats);
@@ -16,7 +24,8 @@ const getSiteStats = createServerFn({ method: "GET" }).handler(fetchSiteStats);
 function mapTrendingProducts(results: TrendingResult[]): TrendingProduct[] {
   const unique = new Map<number, TrendingProduct>();
   for (const result of results) {
-    if (result.product && !unique.has(result.product.id)) unique.set(result.product.id, result.product);
+    if (result.product && !unique.has(result.product.id))
+      unique.set(result.product.id, result.product);
   }
   return [...unique.values()];
 }
@@ -75,7 +84,13 @@ export const Route = createFileRoute("/ar/")({
       { rel: "alternate", hreflang: "ar-EG", href: "https://waggado.app/ar" },
       { rel: "alternate", hreflang: "en", href: "https://waggado.app/" },
       { rel: "alternate", hreflang: "x-default", href: "https://waggado.app/" },
-      { rel: "preload", href: "/fonts/ibm-plex-arabic-regular.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
+      {
+        rel: "preload",
+        href: "/fonts/ibm-plex-arabic-regular.ttf",
+        as: "font",
+        type: "font/ttf",
+        crossOrigin: "anonymous",
+      },
     ],
     scripts: [
       {
@@ -124,12 +139,22 @@ function ArabicLanding() {
     <div className="min-h-screen overflow-x-hidden bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="font-display text-2xl font-extrabold text-foreground">waggado</Link>
+          <Link
+            to="/"
+            dir="ltr"
+            className="inline-flex items-center gap-2 font-display text-2xl font-extrabold text-foreground"
+          >
+            <LogoMark className="h-8 w-8" />
+            waggado
+          </Link>
           <nav aria-label="التنقل الرئيسي" className="flex items-center gap-2 sm:gap-4">
             <Link to="/search" className="text-sm font-semibold text-foreground hover:text-primary">
               كل الأحذية
             </Link>
-            <Link to="/" className="rounded-full border border-border px-3 py-2 text-sm font-semibold text-foreground">
+            <Link
+              to="/"
+              className="rounded-full border border-border px-3 py-2 text-sm font-semibold text-foreground"
+            >
               English
             </Link>
           </nav>
@@ -153,10 +178,16 @@ function ArabicLanding() {
 
         <section className="border-y border-border bg-card">
           <div className="mx-auto max-w-6xl px-4 py-10">
-            <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">ماركات مشهورة</h2>
+            <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+              ماركات مشهورة
+            </h2>
             <div className="mt-5 flex flex-wrap gap-2">
               {BRANDS.map((brand) => (
-                <Link key={brand.slug} to={brand.path} className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
+                <Link
+                  key={brand.slug}
+                  to={brand.path}
+                  className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                >
                   {brand.arName}
                 </Link>
               ))}
@@ -165,7 +196,9 @@ function ArabicLanding() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">اختار من الأقسام</h2>
+          <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+            اختار من الأقسام
+          </h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {types.map(([label, term, path]) =>
               path ? (
@@ -185,57 +218,108 @@ function ArabicLanding() {
 
         <section className="border-y border-border bg-card">
           <div className="mx-auto max-w-6xl px-4 py-12">
-            <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">الأكتر بحثًا في مصر دلوقتي</h2>
-            <p className="mt-2 text-sm text-muted-foreground">بناءً على اللي الناس بتدوّر عليه في مصر</p>
+            <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+              الأكتر بحثًا في مصر دلوقتي
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              بناءً على اللي الناس بتدوّر عليه في مصر
+            </p>
             {trendingProducts.length > 0 ? (
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {trendingProducts.slice(0, 8).map((product) => {
                   const productUrl = getProductUrl(product.product_url);
                   return (
-                    <div key={product.id} className="relative group overflow-hidden rounded-2xl border border-border bg-background">
+                    <div
+                      key={product.id}
+                      className="relative group overflow-hidden rounded-2xl border border-border bg-background"
+                    >
                       {productUrl && (
                         <a
-                      href={productUrl ?? undefined}
-                      target={productUrl ? "_blank" : undefined}
-                      rel={productUrl ? "nofollow noopener noreferrer" : undefined}
-                      aria-label={`اعرض ${product.title}${productUrl ? " في صفحة المتجر" : ""}`}
+                          href={productUrl ?? undefined}
+                          target={productUrl ? "_blank" : undefined}
+                          rel={productUrl ? "nofollow noopener noreferrer" : undefined}
+                          aria-label={`اعرض ${product.title}${productUrl ? " في صفحة المتجر" : ""}`}
                           className="absolute inset-0 z-[1] rounded-2xl"
                         />
                       )}
                       <div className="aspect-square overflow-hidden bg-muted">
                         {product.image_url ? (
-                          <img src={product.image_url} alt="" loading="lazy" className="h-full w-full object-contain" />
+                          <img
+                            src={product.image_url}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-contain"
+                          />
                         ) : (
-                          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">الصورة غير متاحة</div>
+                          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                            الصورة غير متاحة
+                          </div>
                         )}
                       </div>
                       <div className="p-4">
-                        <p className="text-xs font-semibold text-muted-foreground">Trending: {product.trending_query}</p>
-                        <h3 dir="ltr" className="mt-1 line-clamp-2 min-h-12 text-start font-display font-bold text-foreground">{product.title}</h3>
-                        <p className="mt-1 font-semibold text-primary">{formatEGP(product.price_egp)}</p>
-                        <SellerBadge productUrl={product.product_url} name={getSellerName(product.product_url, product.display_name, "ar")} logoUrl={product.profile_pic_url} lang="ar" className="mt-3" />
-                        {productUrl && <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">شوف المنتج <ArrowLeft className="h-4 w-4" /></p>}
+                        <p className="text-xs font-semibold text-muted-foreground">
+                          Trending: {product.trending_query}
+                        </p>
+                        <h3
+                          dir="ltr"
+                          className="mt-1 line-clamp-2 min-h-12 text-start font-display font-bold text-foreground"
+                        >
+                          {product.title}
+                        </h3>
+                        <p className="mt-1 font-semibold text-primary">
+                          {formatEGP(product.price_egp)}
+                        </p>
+                        <SellerBadge
+                          productUrl={product.product_url}
+                          name={getSellerName(product.product_url, product.display_name, "ar")}
+                          logoUrl={product.profile_pic_url}
+                          lang="ar"
+                          className="mt-3"
+                        />
+                        {productUrl && (
+                          <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">
+                            شوف المنتج <ArrowLeft className="h-4 w-4" />
+                          </p>
+                        )}
                       </div>
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <p className="mt-6 rounded-2xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">الأكثر بحثًا مش متاح دلوقتي.</p>
+              <p className="mt-6 rounded-2xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
+                الأكثر بحثًا مش متاح دلوقتي.
+              </p>
             )}
           </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">إزاي waggado بيشتغل؟</h2>
+          <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+            إزاي waggado بيشتغل؟
+          </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {[
-              { icon: Search, title: "دوّر", text: "اكتب الماركة أو الموديل، أو اختار من الأقسام." },
-              { icon: SlidersHorizontal, title: "قارن", text: "شوف الأسعار والمقاسات المتاحة من أكتر من متجر." },
-              { icon: ShoppingBag, title: "اشتري", text: "اضغط على المنتج وكمّل الشراء من صفحة المتجر مباشرة." },
+              {
+                icon: Search,
+                title: "دوّر",
+                text: "اكتب الماركة أو الموديل، أو اختار من الأقسام.",
+              },
+              {
+                icon: SlidersHorizontal,
+                title: "قارن",
+                text: "شوف الأسعار والمقاسات المتاحة من أكتر من متجر.",
+              },
+              {
+                icon: ShoppingBag,
+                title: "اشتري",
+                text: "اضغط على المنتج وكمّل الشراء من صفحة المتجر مباشرة.",
+              },
             ].map((step) => (
               <div key={step.title} className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><step.icon className="h-5 w-5" /></div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <step.icon className="h-5 w-5" />
+                </div>
                 <h3 className="mt-3 font-display text-lg font-bold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">{step.text}</p>
               </div>
@@ -245,12 +329,23 @@ function ArabicLanding() {
 
         <section className="border-y border-border bg-card">
           <div className="mx-auto max-w-6xl px-4 py-12">
-            <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">أسئلة شائعة</h2>
+            <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+              أسئلة شائعة
+            </h2>
             <div className="mt-6 max-w-3xl space-y-6">
               {[
-                ["هو waggado بيبيع الأحذية؟", "لأ. waggado بيجمّع عروض متاجر مصرية مستقلة عشان تقارن بينها بسهولة. لما تفتح أي منتج بتروح لصفحة المتجر وتشتري منه مباشرة."],
-                ["إزاي أعرف إن المنتج أصلي؟", "waggado مبيتأكدش من أصالة المنتجات. قبل ما تدفع، اسأل المتجر عن مصدر المنتج وسياسة الاسترجاع."],
-                ["الأسعار اللي على الموقع نهائية؟", "الأسعار بتتجمع من صفحات المتاجر وممكن تتغيّر. السعر النهائي هو اللي بيظهر في صفحة المتجر وقت الشراء."],
+                [
+                  "هو waggado بيبيع الأحذية؟",
+                  "لأ. waggado بيجمّع عروض متاجر مصرية مستقلة عشان تقارن بينها بسهولة. لما تفتح أي منتج بتروح لصفحة المتجر وتشتري منه مباشرة.",
+                ],
+                [
+                  "إزاي أعرف إن المنتج أصلي؟",
+                  "waggado مبيتأكدش من أصالة المنتجات. قبل ما تدفع، اسأل المتجر عن مصدر المنتج وسياسة الاسترجاع.",
+                ],
+                [
+                  "الأسعار اللي على الموقع نهائية؟",
+                  "الأسعار بتتجمع من صفحات المتاجر وممكن تتغيّر. السعر النهائي هو اللي بيظهر في صفحة المتجر وقت الشراء.",
+                ],
               ].map(([question, answer]) => (
                 <div key={question}>
                   <h3 className="font-bold text-foreground">{question}</h3>
@@ -280,12 +375,22 @@ function ArabicLanding() {
 
       <footer className="border-t border-border bg-card">
         <div className="mx-auto max-w-6xl px-4 py-6">
-          <p className="text-sm text-muted-foreground">waggado موقع بحث ومقارنة. إحنا مبنبيعش المنتجات ومبنتأكدش إنها أصلية، والأسعار والمقاسات المتاحة ممكن تتغيّر. اتأكد من المتجر قبل ما تدفع.</p>
+          <p className="text-sm text-muted-foreground">
+            waggado موقع بحث ومقارنة. إحنا مبنبيعش المنتجات ومبنتأكدش إنها أصلية، والأسعار والمقاسات
+            المتاحة ممكن تتغيّر. اتأكد من المتجر قبل ما تدفع.
+          </p>
           <div className="mt-4 flex flex-col items-center justify-between gap-3 text-sm sm:flex-row">
             <p className="font-semibold text-foreground">waggado — لاقي مقاسك في مصر 🇪🇬</p>
             <div className="flex gap-4">
-              <Link to="/sellers" className="font-semibold text-primary">كل المتاجر</Link>
-              <Link to="/search" className="inline-flex items-center gap-1 font-semibold text-primary">كل الأحذية <ArrowLeft className="h-4 w-4" /></Link>
+              <Link to="/sellers" className="font-semibold text-primary">
+                كل المتاجر
+              </Link>
+              <Link
+                to="/search"
+                className="inline-flex items-center gap-1 font-semibold text-primary"
+              >
+                كل الأحذية <ArrowLeft className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </div>

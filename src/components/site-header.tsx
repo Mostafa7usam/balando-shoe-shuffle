@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { CategoryMenu } from "@/components/category-menu";
+import { LogoMark } from "@/components/logo-mark";
 
 type SiteHeaderProps = {
   rightContent?: ReactNode;
@@ -17,7 +18,7 @@ export function SiteHeader({ rightContent }: SiteHeaderProps) {
         >
           <Link
             to="/search"
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:gap-2 sm:px-4 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:gap-2 sm:px-4 sm:text-sm"
           >
             <Search className="h-4 w-4 shrink-0" />
             Browse all shoes
@@ -27,8 +28,9 @@ export function SiteHeader({ rightContent }: SiteHeaderProps) {
 
         <Link
           to="/"
-          className="col-span-2 row-start-1 justify-self-center font-display text-2xl font-extrabold tracking-tight text-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1"
+          className="col-span-2 row-start-1 inline-flex items-center gap-2 justify-self-center font-display text-2xl font-extrabold tracking-tight text-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1"
         >
+          <LogoMark className="h-8 w-8" />
           waggado
         </Link>
 
