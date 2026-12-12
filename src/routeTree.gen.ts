@@ -21,6 +21,7 @@ import { Route as PumaRouteImport } from './routes/puma'
 import { Route as RunningShoesRouteImport } from './routes/running-shoes'
 import { Route as SandalsRouteImport } from './routes/sandals'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SellersRouteImport } from './routes/sellers'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SkechersRouteImport } from './routes/skechers'
 import { Route as SlippersRouteImport } from './routes/slippers'
@@ -86,6 +87,11 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SellersRoute = SellersRouteImport.update({
+  id: '/sellers',
+  path: '/sellers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/running-shoes': typeof RunningShoesRoute
   '/sandals': typeof SandalsRoute
   '/search': typeof SearchRoute
+  '/sellers': typeof SellersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/skechers': typeof SkechersRoute
   '/slippers': typeof SlippersRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/running-shoes': typeof RunningShoesRoute
   '/sandals': typeof SandalsRoute
   '/search': typeof SearchRoute
+  '/sellers': typeof SellersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/skechers': typeof SkechersRoute
   '/slippers': typeof SlippersRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/running-shoes': typeof RunningShoesRoute
   '/sandals': typeof SandalsRoute
   '/search': typeof SearchRoute
+  '/sellers': typeof SellersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/skechers': typeof SkechersRoute
   '/slippers': typeof SlippersRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/running-shoes'
     | '/sandals'
     | '/search'
+    | '/sellers'
     | '/sitemap.xml'
     | '/skechers'
     | '/slippers'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/running-shoes'
     | '/sandals'
     | '/search'
+    | '/sellers'
     | '/sitemap.xml'
     | '/skechers'
     | '/slippers'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/running-shoes'
     | '/sandals'
     | '/search'
+    | '/sellers'
     | '/sitemap.xml'
     | '/skechers'
     | '/slippers'
@@ -232,6 +244,7 @@ export interface RootRouteChildren {
   RunningShoesRoute: typeof RunningShoesRoute
   SandalsRoute: typeof SandalsRoute
   SearchRoute: typeof SearchRoute
+  SellersRoute: typeof SellersRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SkechersRoute: typeof SkechersRoute
   SlippersRoute: typeof SlippersRoute
@@ -324,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sellers': {
+      id: '/sellers'
+      path: '/sellers'
+      fullPath: '/sellers'
+      preLoaderRoute: typeof SellersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -368,6 +388,7 @@ const rootRouteChildren: RootRouteChildren = {
   RunningShoesRoute: RunningShoesRoute,
   SandalsRoute: SandalsRoute,
   SearchRoute: SearchRoute,
+  SellersRoute: SellersRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SkechersRoute: SkechersRoute,
   SlippersRoute: SlippersRoute,

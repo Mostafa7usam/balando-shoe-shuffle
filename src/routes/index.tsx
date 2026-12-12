@@ -252,13 +252,18 @@ function Landing() {
                         key={product.id}
                         className="basis-[82%] pl-3 sm:basis-1/2 lg:basis-1/4"
                       >
-                        <a
-                          href={productUrl ?? undefined}
-                          aria-label={`View ${product.title}${productUrl ? " product page" : ""}`}
-                          className={`group block h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
+                        <div
+                          className={`relative group block h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
                             productUrl ? "cursor-pointer" : "cursor-default"
                           }`}
                         >
+                          {productUrl && (
+                            <a
+                              href={productUrl ?? undefined}
+                              aria-label={`View ${product.title}${productUrl ? " product page" : ""}`}
+                              className="absolute inset-0 z-[1] rounded-2xl"
+                            />
+                          )}
                           <div className="aspect-square overflow-hidden bg-muted">
                             <TrendingProductImage src={product.image_url} title={product.title} />
                           </div>
@@ -274,6 +279,7 @@ function Landing() {
                             </p>
                             <SellerBadge
                               name={getSellerName(product.product_url, product.display_name)}
+                              productUrl={product.product_url}
                               logoUrl={product.profile_pic_url}
                               className="mt-3"
                             />
@@ -283,7 +289,7 @@ function Landing() {
                               </p>
                             )}
                           </div>
-                        </a>
+                        </div>
                       </CarouselItem>
                     );
                   })}

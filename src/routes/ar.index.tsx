@@ -192,14 +192,16 @@ function ArabicLanding() {
                 {trendingProducts.slice(0, 8).map((product) => {
                   const productUrl = getProductUrl(product.product_url);
                   return (
-                    <a
-                      key={product.id}
+                    <div key={product.id} className="relative group overflow-hidden rounded-2xl border border-border bg-background">
+                      {productUrl && (
+                        <a
                       href={productUrl ?? undefined}
                       target={productUrl ? "_blank" : undefined}
                       rel={productUrl ? "nofollow noopener noreferrer" : undefined}
                       aria-label={`اعرض ${product.title}${productUrl ? " في صفحة المتجر" : ""}`}
-                      className="group overflow-hidden rounded-2xl border border-border bg-background"
-                    >
+                          className="absolute inset-0 z-[1] rounded-2xl"
+                        />
+                      )}
                       <div className="aspect-square overflow-hidden bg-muted">
                         {product.image_url ? (
                           <img src={product.image_url} alt="" loading="lazy" className="h-full w-full object-contain" />
@@ -211,10 +213,10 @@ function ArabicLanding() {
                         <p className="text-xs font-semibold text-muted-foreground">Trending: {product.trending_query}</p>
                         <h3 dir="ltr" className="mt-1 line-clamp-2 min-h-12 text-start font-display font-bold text-foreground">{product.title}</h3>
                         <p className="mt-1 font-semibold text-primary">{formatEGP(product.price_egp)}</p>
-                        <SellerBadge name={getSellerName(product.product_url, product.display_name, "ar")} logoUrl={product.profile_pic_url} lang="ar" className="mt-3" />
+                        <SellerBadge productUrl={product.product_url} name={getSellerName(product.product_url, product.display_name, "ar")} logoUrl={product.profile_pic_url} lang="ar" className="mt-3" />
                         {productUrl && <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">شوف المنتج <ArrowLeft className="h-4 w-4" /></p>}
                       </div>
-                    </a>
+                    </div>
                   );
                 })}
               </div>
@@ -281,7 +283,10 @@ function ArabicLanding() {
           <p className="text-sm text-muted-foreground">waggado موقع بحث ومقارنة. إحنا مبنبيعش المنتجات ومبنتأكدش إنها أصلية، والأسعار والمقاسات المتاحة ممكن تتغيّر. اتأكد من المتجر قبل ما تدفع.</p>
           <div className="mt-4 flex flex-col items-center justify-between gap-3 text-sm sm:flex-row">
             <p className="font-semibold text-foreground">waggado — لاقي مقاسك في مصر 🇪🇬</p>
-            <Link to="/search" className="inline-flex items-center gap-1 font-semibold text-primary">كل الأحذية <ArrowLeft className="h-4 w-4" /></Link>
+            <div className="flex gap-4">
+              <Link to="/sellers" className="font-semibold text-primary">كل المتاجر</Link>
+              <Link to="/search" className="inline-flex items-center gap-1 font-semibold text-primary">كل الأحذية <ArrowLeft className="h-4 w-4" /></Link>
+            </div>
           </div>
         </div>
       </footer>

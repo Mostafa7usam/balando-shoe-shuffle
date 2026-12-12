@@ -4,6 +4,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BRANDS } from "@/lib/brands";
@@ -49,6 +50,12 @@ function BrandMenu() {
             <Link to={brand.path}>{brand.slug === "on-running" ? "On running" : brand.name}</Link>
           </DropdownMenuItem>
         ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/sellers" className="font-semibold">
+            All shoe stores
+          </Link>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
