@@ -19,6 +19,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { SellerBadge } from "@/components/seller-badge";
+import { StoresStrip } from "@/components/stores-strip";
 import { getSellerName } from "@/lib/seller";
 
 const getTrending = createServerFn({ method: "GET" }).handler(fetchTrending);
@@ -341,6 +342,7 @@ function Landing() {
               ))}
             </div>
           </nav>
+          <StoresStrip lang="en" />
           <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               Frequently asked questions
