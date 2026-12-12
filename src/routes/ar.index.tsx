@@ -4,6 +4,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { BRANDS } from "@/lib/brands";
 import { ArrowLeft, BadgeCheck, Footprints, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { HeroCollage } from "@/components/hero-collage";
+import { SellerBadge } from "@/components/seller-badge";
+import { getSellerName } from "@/lib/seller";
 import { HeroSearch } from "@/components/hero-search";
 import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
 import { fetchTrending, type TrendingProduct, type TrendingResult } from "@/lib/trending";
@@ -209,6 +211,7 @@ function ArabicLanding() {
                         <p className="text-xs font-semibold text-muted-foreground">Trending: {product.trending_query}</p>
                         <h3 dir="ltr" className="mt-1 line-clamp-2 min-h-12 text-start font-display font-bold text-foreground">{product.title}</h3>
                         <p className="mt-1 font-semibold text-primary">{formatEGP(product.price_egp)}</p>
+                        <SellerBadge name={getSellerName(product.product_url, product.display_name, "ar")} logoUrl={product.profile_pic_url} lang="ar" className="mt-3" />
                         {productUrl && <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">شوف المنتج <ArrowLeft className="h-4 w-4" /></p>}
                       </div>
                     </a>

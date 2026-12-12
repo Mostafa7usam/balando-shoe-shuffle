@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SellerBadge } from "@/components/seller-badge";
 import { BRANDS, type BrandConfig } from "@/lib/brands";
 import { getProductUrl, type BrandLoadResult, type FeaturedProduct } from "@/lib/brand-data";
 import { formatCount, formatEGP, formatNumber, formatPrice } from "@/lib/format";
@@ -145,7 +145,6 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
       {products.map((product, index) => {
         const productUrl = getProductUrl(product.cheapestOffer.productUrl);
         const storeName = product.cheapestOffer.storeName;
-        const storeInitial = Array.from(storeName)[0]?.toUpperCase() ?? "W";
         const additionalStores = product.stores
           .filter((store) => store.storeName !== storeName)
           .slice(0, 3)
@@ -172,18 +171,11 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
               </div>
             </a>
             <div className="p-4">
-              <div className="mb-3 flex items-center gap-2">
-                <Avatar className="h-8 w-8 border border-border">
-                  <AvatarImage
-                    src={product.cheapestOffer.profilePicUrl ?? undefined}
-                    alt={`${storeName} logo`}
-                  />
-                  <AvatarFallback className="text-xs">{storeInitial}</AvatarFallback>
-                </Avatar>
-                <p className="line-clamp-1 text-sm text-muted-foreground">
-                  Sold by <span className="font-semibold text-foreground">{storeName}</span>
-                </p>
-              </div>
+              <SellerBadge
+                name={storeName}
+                logoUrl={product.cheapestOffer.profilePicUrl}
+                className="mb-3"
+              />
               <h3 className="line-clamp-2 min-h-12 font-display font-bold text-foreground">
                 {product.title}
               </h3>

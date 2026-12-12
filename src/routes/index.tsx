@@ -18,7 +18,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SellerBadge } from "@/components/seller-badge";
+import { getSellerName } from "@/lib/seller";
 
 const getTrending = createServerFn({ method: "GET" }).handler(fetchTrending);
 const getSiteStats = createServerFn({ method: "GET" }).handler(fetchSiteStats);
@@ -246,8 +247,6 @@ function Landing() {
                 <CarouselContent className="-ml-3">
                   {trendingProducts.map((product) => {
                     const productUrl = getProductUrl(product.product_url);
-                    const displayName = product.display_name?.trim() || null;
-                    const profilePicUrl = product.profile_pic_url?.trim() || null;
                     return (
                       <CarouselItem
                         key={product.id}
@@ -273,22 +272,11 @@ function Landing() {
                             <p className="mt-1 font-semibold text-primary">
                               {formatEGP(product.price_egp)}
                             </p>
-                            {(displayName || profilePicUrl) && (
-                              <div className="mt-3 flex items-center gap-2">
-                                <Avatar className="h-8 w-8">
-                                  <AvatarImage
-                                    src={profilePicUrl ?? undefined}
-                                    alt={displayName ?? "Business"}
-                                  />
-                                  <AvatarFallback className="text-xs">
-                                    {displayName?.slice(0, 1).toUpperCase() || "B"}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <p className="line-clamp-1 text-sm text-muted-foreground">
-                                  {displayName ?? "Business"}
-                                </p>
-                              </div>
-                            )}
+                            <SellerBadge
+                              name={getSellerName(product.product_url, product.display_name)}
+                              logoUrl={product.profile_pic_url}
+                              className="mt-3"
+                            />
                             {productUrl && (
                               <p className="mt-3 text-sm font-semibold text-primary">
                                 View product →

@@ -5,7 +5,8 @@ import { SiteHeader } from "@/components/site-header";
 import { Search, X } from "lucide-react";
 import { z } from "zod";
 import { fetchSearchPage } from "@/lib/search-products";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SellerBadge } from "@/components/seller-badge";
+import { getSellerName } from "@/lib/seller";
 import {
   Pagination,
   PaginationContent,
@@ -407,8 +408,6 @@ function SearchPage() {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {products.map((p, index) => {
                 const productUrl = getProductUrl(p.product_url);
-                const displayName = p.display_name?.trim() || null;
-                const profilePicUrl = p.profile_pic_url?.trim() || null;
                 return (
                   <a
                     key={p.id}
@@ -447,24 +446,13 @@ function SearchPage() {
                           Sizes: {(p.sizes ?? []).join(", ")}
                         </p>
                       )}
+                      <SellerBadge
+                        name={getSellerName(p.product_url, p.display_name)}
+                        logoUrl={p.profile_pic_url}
+                        className="mt-3"
+                      />
                       {productUrl && (
                         <p className="mt-3 text-sm font-semibold text-primary">View product →</p>
-                      )}
-                      {(displayName || profilePicUrl) && (
-                        <div className="mt-3 flex items-center gap-2">
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage
-                              src={profilePicUrl ?? undefined}
-                              alt={displayName ?? "Business"}
-                            />
-                            <AvatarFallback className="text-xs">
-                              {displayName?.slice(0, 1).toUpperCase() || "B"}
-                            </AvatarFallback>
-                          </Avatar>
-                          <p className="line-clamp-1 text-sm text-muted-foreground">
-                            {displayName ?? "Business"}
-                          </p>
-                        </div>
                       )}
                     </div>
                   </a>
