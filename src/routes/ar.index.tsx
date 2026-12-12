@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { HeroCollage } from "@/components/hero-collage";
 import { SellerBadge } from "@/components/seller-badge";
+import { StoresStrip } from "@/components/stores-strip";
 import { getSellerName } from "@/lib/seller";
 import { HeroSearch } from "@/components/hero-search";
 import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
@@ -194,6 +195,8 @@ function ArabicLanding() {
             </div>
           </div>
         </section>
+
+        <StoresStrip lang="ar" />
 
         <section className="mx-auto max-w-6xl px-4 py-12">
           <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">

@@ -1,0 +1,145 @@
+From 1a6b65d5c1f92ec7b91ccca6f108bace1b8a94f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 13:12:53 +0200
+Subject: [PATCH] Link the sellers page from the EN and AR homepages
+
+New StoresStrip section: heading and "See all N stores" button linking to
+/sellers, with the logos of the 10 biggest stores. Uses the seller list already
+loaded by the root route, so no extra query.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LBYgFkHFHzcoEhyyusNYuP
+---
+ src/components/stores-strip.tsx | 77 +++++++++++++++++++++++++++++++++
+ src/routes/ar.index.tsx         |  3 ++
+ src/routes/index.tsx            |  2 +
+ 3 files changed, 82 insertions(+)
+ create mode 100644 src/components/stores-strip.tsx
+
+diff --git a/src/components/stores-strip.tsx b/src/components/stores-strip.tsx
+new file mode 100644
+index 0000000..601f474
+--- /dev/null
++++ b/src/components/stores-strip.tsx
+@@ -0,0 +1,77 @@
++import { Link } from "@tanstack/react-router";
++import { ArrowLeft, ArrowRight } from "lucide-react";
++import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++import { useSellers } from "@/lib/sellers-context";
++
++const SHOWN = 10;
++
++// Homepage section that points to /sellers, with the logos of the biggest stores.
++export function StoresStrip({ lang }: { lang: "en" | "ar" }) {
++  const sellers = useSellers();
++  const shown = sellers.slice(0, SHOWN);
++  const count = sellers.length;
++  const isAr = lang === "ar";
++
++  const title = isAr ? "المتاجر اللي على waggado" : "The stores behind every listing";
++  const text = isAr
++    ? `كل جزمة على waggado من متجر مصري مستقل. شوف ${count > 0 ? `الـ ${count} متجر` : "كل المتاجر"} وصفحاتهم على إنستجرام ومواقعهم قبل ما تشتري.`
++    : `Every shoe on waggado comes from an independent Egyptian store. See ${count > 0 ? `all ${count} stores` : "every store"}, with their Instagram pages and websites, before you buy.`;
++  const cta = isAr
++    ? `شوف ${count > 0 ? `الـ ${count} متجر` : "كل المتاجر"}`
++    : `See all ${count > 0 ? `${count} ` : ""}stores`;
++  const Arrow = isAr ? ArrowLeft : ArrowRight;
++
++  return (
++    <section aria-labelledby="stores-strip-title" className="mx-auto max-w-6xl px-4 py-8">
++      <div className="flex flex-col gap-5 rounded-3xl border border-primary/20 bg-accent p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
++        <div className="max-w-xl">
++          <h2
++            id="stores-strip-title"
++            className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl"
++          >
++            <Link to="/sellers" className="hover:text-primary">
++              {title}
++            </Link>
++          </h2>
++          <p className="mt-2 text-muted-foreground">{text}</p>
++          {shown.length > 0 && (
++            <ul
++              className="mt-4 flex flex-wrap items-center gap-2"
++              aria-label={isAr ? "متاجر" : "Stores"}
++            >
++              {shown.map((seller) => (
++                <li key={seller.username}>
++                  <Avatar
++                    className="h-10 w-10 border-2 border-card shadow-sm"
++                    title={`@${seller.username}`}
++                  >
++                    <AvatarImage
++                      src={seller.profilePicUrl ?? undefined}
++                      alt={`@${seller.username}`}
++                      loading="lazy"
++                    />
++                    <AvatarFallback className="text-sm font-bold">
++                      {seller.username.slice(0, 1).toUpperCase()}
++                    </AvatarFallback>
++                  </Avatar>
++                </li>
++              ))}
++              {count > shown.length && (
++                <li className="ms-1 text-sm font-semibold text-muted-foreground" dir="ltr">
++                  +{count - shown.length}
++                </li>
++              )}
++            </ul>
++          )}
++        </div>
++        <Link
++          to="/sellers"
++          className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 lg:self-center"
++        >
++          {cta}
++          <Arrow className="h-4 w-4" />
++        </Link>
++      </div>
++    </section>
++  );
++}
+diff --git a/src/routes/ar.index.tsx b/src/routes/ar.index.tsx
+index 95e11ac..cff916a 100644
+--- a/src/routes/ar.index.tsx
++++ b/src/routes/ar.index.tsx
+@@ -12,6 +12,7 @@ import {
+ } from "lucide-react";
+ import { HeroCollage } from "@/components/hero-collage";
+ import { SellerBadge } from "@/components/seller-badge";
++import { StoresStrip } from "@/components/stores-strip";
+ import { getSellerName } from "@/lib/seller";
+ import { HeroSearch } from "@/components/hero-search";
+ import { fetchSiteStats, roundDownForDisplay } from "@/lib/site-stats";
+@@ -195,6 +196,8 @@ function ArabicLanding() {
+           </div>
+         </section>
+ 
++        <StoresStrip lang="ar" />
++
+         <section className="mx-auto max-w-6xl px-4 py-12">
+           <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+             اختار من الأقسام
+diff --git a/src/routes/index.tsx b/src/routes/index.tsx
+index 04b4927..78b0aea 100644
+--- a/src/routes/index.tsx
++++ b/src/routes/index.tsx
+@@ -19,6 +19,7 @@ import {
+   CarouselPrevious,
+ } from "@/components/ui/carousel";
+ import { SellerBadge } from "@/components/seller-badge";
++import { StoresStrip } from "@/components/stores-strip";
+ import { getSellerName } from "@/lib/seller";
+ 
+ const getTrending = createServerFn({ method: "GET" }).handler(fetchTrending);
+@@ -341,6 +342,7 @@ function Landing() {
+               ))}
+             </div>
+           </nav>
++          <StoresStrip lang="en" />
+           <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
+             <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+               Frequently asked questions
+-- 
+2.43.0
+
