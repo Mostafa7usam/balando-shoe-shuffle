@@ -80,8 +80,10 @@
   --card-foreground: #1b1320;
   --popover: #ffffff;
   --popover-foreground: #1b1320;
-  --primary: #ff4f1f;
-  --primary-foreground: #1b1320;
+  /* button orange: deep enough for white text (4.5:1); logo/accents keep #ff4f1f */
+  --primary: #db3a0a;
+  --primary-foreground: #ffffff;
+  --brand-orange: #ff4f1f;
   /* darker orange for small text on light backgrounds (4.5:1+) */
   --primary-text: #c8360a;
   --secondary: #ffe9a8;

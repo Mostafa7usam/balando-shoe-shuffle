@@ -18,7 +18,7 @@ export function SiteHeader({ rightContent }: SiteHeaderProps) {
         >
           <Link
             to="/search"
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:gap-2 sm:px-4 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:gap-2 sm:px-4 sm:text-sm"
           >
             <Search className="h-4 w-4 shrink-0" />
             Browse all shoes
