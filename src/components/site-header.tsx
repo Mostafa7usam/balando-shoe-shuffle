@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { CategoryMenu } from "@/components/category-menu";
+import { LogoMark } from "@/components/logo-mark";
 
 type SiteHeaderProps = {
   rightContent?: ReactNode;
@@ -27,8 +28,9 @@ export function SiteHeader({ rightContent }: SiteHeaderProps) {
 
         <Link
           to="/"
-          className="col-span-2 row-start-1 justify-self-center font-display text-2xl font-extrabold tracking-tight text-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1"
+          className="col-span-2 row-start-1 inline-flex items-center gap-2 justify-self-center font-display text-2xl font-extrabold tracking-tight text-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1"
         >
+          <LogoMark className="h-8 w-8" />
           waggado
         </Link>
 

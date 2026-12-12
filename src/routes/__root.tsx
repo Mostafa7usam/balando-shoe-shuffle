@@ -85,6 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#ff4f1f" },
       { name: "google-site-verification", content: "gU8tZMraoEiVjPalki8AkFIVZfm6CzLBmIsz6iAQ1bo" },
       { title: "waggado — Egypt's Ultimate Footwear Finder" },
       {
@@ -106,6 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   loader: () => getSellers(),
