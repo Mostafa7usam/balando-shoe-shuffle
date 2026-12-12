@@ -1,0 +1,961 @@
+From 2e79d50fefeadfda7a244aaac872f06ce0b49206 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:55:26 +0200
+Subject: [PATCH] Add /sellers page and link sellers to their Instagram on
+ every shoe
+
+New /sellers page lists every store on waggado with its logo, @username,
+website, listing count and Instagram followers, with Instagram and Website
+buttons (in the sitemap, with ItemList/Store schema). Linked from the Brands
+menu and the EN, AR and search footers.
+
+The seller line under every product now shows the store's @username linked to
+its Instagram page. Seller data comes from the new read-only Supabase function
+get_sellers() (already applied), loaded once in the root route and cached for
+an hour. Product cards that were one big link now use an overlay link so the
+Instagram link is not nested inside the product link.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LBYgFkHFHzcoEhyyusNYuP
+---
+ src/components/brand-page.tsx    |   1 +
+ src/components/category-menu.tsx |   7 +
+ src/components/hero-collage.tsx  |  20 ++-
+ src/components/seller-badge.tsx  |  48 +++++--
+ src/components/site-footer.tsx   |   3 +
+ src/lib/sellers-context.tsx      |  24 ++++
+ src/lib/sellers.ts               |  84 ++++++++++++
+ src/routeTree.gen.ts             |  21 +++
+ src/routes/__root.tsx            |  15 ++-
+ src/routes/ar.index.tsx          |  19 ++-
+ src/routes/index.tsx             |  16 ++-
+ src/routes/search.tsx            |  23 +++-
+ src/routes/sellers.tsx           | 222 +++++++++++++++++++++++++++++++
+ src/test/sellers.test.tsx        |  77 +++++++++++
+ 14 files changed, 541 insertions(+), 39 deletions(-)
+ create mode 100644 src/lib/sellers-context.tsx
+ create mode 100644 src/lib/sellers.ts
+ create mode 100644 src/routes/sellers.tsx
+ create mode 100644 src/test/sellers.test.tsx
+
+diff --git a/src/components/brand-page.tsx b/src/components/brand-page.tsx
+index 5d796c1..4c84751 100644
+--- a/src/components/brand-page.tsx
++++ b/src/components/brand-page.tsx
+@@ -173,6 +173,7 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
+             <div className="p-4">
+               <SellerBadge
+                 name={storeName}
++                productUrl={product.cheapestOffer.productUrl}
+                 logoUrl={product.cheapestOffer.profilePicUrl}
+                 className="mb-3"
+               />
+diff --git a/src/components/category-menu.tsx b/src/components/category-menu.tsx
+index 1757937..257d15f 100644
+--- a/src/components/category-menu.tsx
++++ b/src/components/category-menu.tsx
+@@ -4,6 +4,7 @@ import {
+   DropdownMenu,
+   DropdownMenuContent,
+   DropdownMenuItem,
++  DropdownMenuSeparator,
+   DropdownMenuTrigger,
+ } from "@/components/ui/dropdown-menu";
+ import { BRANDS } from "@/lib/brands";
+@@ -49,6 +50,12 @@ function BrandMenu() {
+             <Link to={brand.path}>{brand.slug === "on-running" ? "On running" : brand.name}</Link>
+           </DropdownMenuItem>
+         ))}
++        <DropdownMenuSeparator />
++        <DropdownMenuItem asChild>
++          <Link to="/sellers" className="font-semibold">
++            All shoe stores
++          </Link>
++        </DropdownMenuItem>
+       </DropdownMenuContent>
+     </DropdownMenu>
+   );
+diff --git a/src/components/hero-collage.tsx b/src/components/hero-collage.tsx
+index 8748786..9cfeb28 100644
+--- a/src/components/hero-collage.tsx
++++ b/src/components/hero-collage.tsx
+@@ -40,14 +40,19 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
+               ? `${product.price_egp.toLocaleString("en-US")} جنيه`
+               : `EGP ${product.price_egp.toLocaleString("en-EG")}`;
+           return (
+-            <a
++            <div
+               key={product.id}
+-              href={url ?? undefined}
+-              target={url ? "_blank" : undefined}
+-              rel={url ? "nofollow noopener noreferrer" : undefined}
+-              aria-label={product.title}
+-              className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
++              className="relative group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
+             >
++              {url && (
++                <a
++                  href={url ?? undefined}
++                  target={url ? "_blank" : undefined}
++                  rel={url ? "nofollow noopener noreferrer" : undefined}
++                  aria-label={product.title}
++                  className="absolute inset-0 z-[1] rounded-2xl"
++                />
++              )}
+               <div className="aspect-square overflow-hidden bg-muted">
+                 <img
+                   src={product.image_url ?? undefined}
+@@ -61,13 +66,14 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
+                 <p className="text-sm font-bold text-primary">{price}</p>
+                 <SellerBadge
+                   name={getSellerName(product.product_url, product.display_name, lang)}
++                  productUrl={product.product_url}
+                   logoUrl={product.profile_pic_url}
+                   lang={lang}
+                   size="compact"
+                   className="mt-1.5"
+                 />
+               </div>
+-            </a>
++            </div>
+           );
+         })}
+       </div>
+diff --git a/src/components/seller-badge.tsx b/src/components/seller-badge.tsx
+index 1cbc420..b5528a8 100644
+--- a/src/components/seller-badge.tsx
++++ b/src/components/seller-badge.tsx
+@@ -1,45 +1,71 @@
++import { Instagram } from "lucide-react";
+ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++import { useSellerFor } from "@/lib/sellers-context";
+ 
+ type SellerBadgeProps = {
+   name: string;
+   logoUrl: string | null | undefined;
++  // Product link, used to find the seller's Instagram page.
++  productUrl?: string | null;
+   lang?: "en" | "ar";
+   // "compact" is for small tiles such as the hero collage.
+   size?: "default" | "compact";
+   className?: string;
+ };
+ 
+-// Seller logo + name and a short authenticity note. Shown on every product card
+-// so it is clear the shoe is sold by an independent store, not by waggado.
++// Seller logo + name (linked to the store's Instagram when known) and a short
++// authenticity note. Shown on every product card so it is clear the shoe is
++// sold by an independent store, not by waggado.
++// The Instagram link sits above any card-wide link (relative z-10), so cards
++// that are clickable as a whole must use an overlay link, not a wrapping <a>.
+ export function SellerBadge({
+   name,
+   logoUrl,
++  productUrl,
+   lang = "en",
+   size = "default",
+   className = "",
+ }: SellerBadgeProps) {
++  const seller = useSellerFor(productUrl);
+   const compact = size === "compact";
+-  const initial = Array.from(name)[0]?.toUpperCase() ?? "W";
++  const label = seller ? `@${seller.username}` : name;
++  const logo = seller?.profilePicUrl || logoUrl?.trim() || undefined;
++  const initial = Array.from(seller?.username ?? name)[0]?.toUpperCase() ?? "W";
+   const soldBy = lang === "ar" ? "البيع من" : "Sold by";
+   const note =
+     lang === "ar" ? "waggado مش بيتأكد إن المنتج أصلي" : "waggado doesn’t verify authenticity";
++  const nameClass = `truncate text-start font-semibold ${compact ? "text-xs" : "text-xs sm:text-sm"}`;
+ 
+   return (
+     <div className={className}>
+       <div className="flex items-center gap-2">
+         <Avatar className={`${compact ? "h-6 w-6" : "h-8 w-8"} shrink-0 border border-border`}>
+-          <AvatarImage src={logoUrl?.trim() || undefined} alt={`${name} logo`} />
++          <AvatarImage src={logo} alt={`${label} logo`} />
+           <AvatarFallback className="text-xs">{initial}</AvatarFallback>
+         </Avatar>
+         <div className="min-w-0 leading-tight">
+           <p className="text-[11px] text-muted-foreground">{soldBy}</p>
+-          <p
+-            dir="ltr"
+-            title={name}
+-            className={`truncate text-start font-semibold text-foreground ${compact ? "text-xs" : "text-xs sm:text-sm"}`}
+-          >
+-            {name}
+-          </p>
++          {seller ? (
++            <a
++              href={seller.instagramUrl}
++              target="_blank"
++              rel="nofollow noopener noreferrer"
++              dir="ltr"
++              title={
++                lang === "ar"
++                  ? `صفحة ${seller.username} على إنستجرام`
++                  : `${seller.username} on Instagram`
++              }
++              className={`relative z-10 flex items-center gap-1 text-foreground hover:text-primary hover:underline ${nameClass}`}
++            >
++              <Instagram className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
++              <span className="truncate">{label}</span>
++            </a>
++          ) : (
++            <p dir="ltr" title={name} className={`text-foreground ${nameClass}`}>
++              {name}
++            </p>
++          )}
+         </div>
+       </div>
+       <p className={`mt-1 text-muted-foreground ${compact ? "text-[10px]" : "text-[11px]"}`}>
+diff --git a/src/components/site-footer.tsx b/src/components/site-footer.tsx
+index 9acf366..819a7c9 100644
+--- a/src/components/site-footer.tsx
++++ b/src/components/site-footer.tsx
+@@ -41,6 +41,9 @@ export function SiteFooter() {
+             <Link to="/ar" className="font-semibold text-primary hover:underline">
+               العربية
+             </Link>
++            <Link to="/sellers" className="font-semibold text-primary hover:underline">
++              All shoe stores
++            </Link>
+             <Link to="/search" className="font-semibold text-primary hover:underline">
+               Search all shoes →
+             </Link>
+diff --git a/src/lib/sellers-context.tsx b/src/lib/sellers-context.tsx
+new file mode 100644
+index 0000000..565f1da
+--- /dev/null
++++ b/src/lib/sellers-context.tsx
+@@ -0,0 +1,24 @@
++import { createContext, useContext, type ReactNode } from "react";
++import { findSeller, type Seller } from "@/lib/sellers";
++
++// Seller list loaded once by the root route, so any product card can link its
++// seller to Instagram without its own query.
++const SellersContext = createContext<readonly Seller[]>([]);
++
++export function SellersProvider({
++  sellers,
++  children,
++}: {
++  sellers: readonly Seller[];
++  children: ReactNode;
++}) {
++  return <SellersContext.Provider value={sellers}>{children}</SellersContext.Provider>;
++}
++
++export function useSellers() {
++  return useContext(SellersContext);
++}
++
++export function useSellerFor(productUrl: string | null | undefined) {
++  return findSeller(useContext(SellersContext), productUrl);
++}
+diff --git a/src/lib/sellers.ts b/src/lib/sellers.ts
+new file mode 100644
+index 0000000..ce78c61
+--- /dev/null
++++ b/src/lib/sellers.ts
+@@ -0,0 +1,84 @@
++import { supabase } from "@/integrations/supabase/client";
++
++// Stores whose shoes are listed on waggado. Backed by the read-only Postgres
++// function public.get_sellers(), which only returns public profile fields.
++export type Seller = {
++  username: string;
++  instagramUrl: string;
++  displayName: string | null;
++  profilePicUrl: string | null;
++  storeDomain: string;
++  listingCount: number;
++  followers: number | null;
++};
++
++const CACHE_DURATION_MS = 60 * 60 * 1000;
++let cache: { expiresAt: number; data: Seller[] } | null = null;
++
++// "https://www.parosstore.com/p/1" -> "parosstore.com"
++export function normalizeDomain(value: string | null | undefined) {
++  if (!value) return null;
++  try {
++    return new URL(value).hostname.toLowerCase().replace(/^www\./, "") || null;
++  } catch {
++    return null;
++  }
++}
++
++const USERNAME = /^[a-z0-9._]{1,30}$/;
++
++export function parseSellers(data: unknown): Seller[] {
++  if (!Array.isArray(data)) return [];
++  const sellers: Seller[] = [];
++  type Row = {
++    username?: unknown;
++    display_name?: unknown;
++    profile_pic_url?: unknown;
++    store_domain?: unknown;
++    listing_count?: unknown;
++    followers?: unknown;
++  };
++  for (const row of data as Row[]) {
++    const username = String(row.username ?? "").toLowerCase();
++    const storeDomain = String(row.store_domain ?? "").toLowerCase();
++    if (!USERNAME.test(username) || !storeDomain) continue;
++    const followers = Number(row.followers);
++    sellers.push({
++      username,
++      // Built here rather than trusted from the row, so links always go to Instagram.
++      instagramUrl: `https://www.instagram.com/${username}/`,
++      displayName: typeof row.display_name === "string" ? row.display_name.trim() || null : null,
++      profilePicUrl:
++        typeof row.profile_pic_url === "string" && row.profile_pic_url.startsWith("https://")
++          ? row.profile_pic_url
++          : null,
++      storeDomain,
++      listingCount: Number(row.listing_count) || 0,
++      followers: Number.isFinite(followers) && followers > 0 ? followers : null,
++    });
++  }
++  return sellers.sort(
++    (a, b) => b.listingCount - a.listingCount || a.username.localeCompare(b.username),
++  );
++}
++
++export async function fetchSellers(): Promise<Seller[]> {
++  if (cache && cache.expiresAt > Date.now()) return cache.data;
++  try {
++    // eslint-disable-next-line @typescript-eslint/no-explicit-any
++    const { data, error } = await (supabase as any).rpc("get_sellers");
++    if (error) throw error;
++    const sellers = parseSellers(data);
++    cache = { expiresAt: Date.now() + CACHE_DURATION_MS, data: sellers };
++    return sellers;
++  } catch (error) {
++    console.error("[sellers]", error);
++    return [];
++  }
++}
++
++export function findSeller(sellers: readonly Seller[], productUrl: string | null | undefined) {
++  const domain = normalizeDomain(productUrl);
++  if (!domain) return undefined;
++  return sellers.find((seller) => seller.storeDomain === domain);
++}
+diff --git a/src/routeTree.gen.ts b/src/routeTree.gen.ts
+index 92c0060..41980a4 100644
+--- a/src/routeTree.gen.ts
++++ b/src/routeTree.gen.ts
+@@ -21,6 +21,7 @@ import { Route as PumaRouteImport } from './routes/puma'
+ import { Route as RunningShoesRouteImport } from './routes/running-shoes'
+ import { Route as SandalsRouteImport } from './routes/sandals'
+ import { Route as SearchRouteImport } from './routes/search'
++import { Route as SellersRouteImport } from './routes/sellers'
+ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+ import { Route as SkechersRouteImport } from './routes/skechers'
+ import { Route as SlippersRouteImport } from './routes/slippers'
+@@ -86,6 +87,11 @@ const SearchRoute = SearchRouteImport.update({
+   path: '/search',
+   getParentRoute: () => rootRouteImport,
+ } as any)
++const SellersRoute = SellersRouteImport.update({
++  id: '/sellers',
++  path: '/sellers',
++  getParentRoute: () => rootRouteImport,
++} as any)
+ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+   id: '/sitemap.xml',
+   path: '/sitemap.xml',
+@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
+   '/running-shoes': typeof RunningShoesRoute
+   '/sandals': typeof SandalsRoute
+   '/search': typeof SearchRoute
++  '/sellers': typeof SellersRoute
+   '/sitemap.xml': typeof SitemapDotxmlRoute
+   '/skechers': typeof SkechersRoute
+   '/slippers': typeof SlippersRoute
+@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
+   '/running-shoes': typeof RunningShoesRoute
+   '/sandals': typeof SandalsRoute
+   '/search': typeof SearchRoute
++  '/sellers': typeof SellersRoute
+   '/sitemap.xml': typeof SitemapDotxmlRoute
+   '/skechers': typeof SkechersRoute
+   '/slippers': typeof SlippersRoute
+@@ -157,6 +165,7 @@ export interface FileRoutesById {
+   '/running-shoes': typeof RunningShoesRoute
+   '/sandals': typeof SandalsRoute
+   '/search': typeof SearchRoute
++  '/sellers': typeof SellersRoute
+   '/sitemap.xml': typeof SitemapDotxmlRoute
+   '/skechers': typeof SkechersRoute
+   '/slippers': typeof SlippersRoute
+@@ -177,6 +186,7 @@ export interface FileRouteTypes {
+     | '/running-shoes'
+     | '/sandals'
+     | '/search'
++    | '/sellers'
+     | '/sitemap.xml'
+     | '/skechers'
+     | '/slippers'
+@@ -195,6 +205,7 @@ export interface FileRouteTypes {
+     | '/running-shoes'
+     | '/sandals'
+     | '/search'
++    | '/sellers'
+     | '/sitemap.xml'
+     | '/skechers'
+     | '/slippers'
+@@ -213,6 +224,7 @@ export interface FileRouteTypes {
+     | '/running-shoes'
+     | '/sandals'
+     | '/search'
++    | '/sellers'
+     | '/sitemap.xml'
+     | '/skechers'
+     | '/slippers'
+@@ -232,6 +244,7 @@ export interface RootRouteChildren {
+   RunningShoesRoute: typeof RunningShoesRoute
+   SandalsRoute: typeof SandalsRoute
+   SearchRoute: typeof SearchRoute
++  SellersRoute: typeof SellersRoute
+   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+   SkechersRoute: typeof SkechersRoute
+   SlippersRoute: typeof SlippersRoute
+@@ -324,6 +337,13 @@ declare module '@tanstack/react-router' {
+       preLoaderRoute: typeof SearchRouteImport
+       parentRoute: typeof rootRouteImport
+     }
++    '/sellers': {
++      id: '/sellers'
++      path: '/sellers'
++      fullPath: '/sellers'
++      preLoaderRoute: typeof SellersRouteImport
++      parentRoute: typeof rootRouteImport
++    }
+     '/sitemap.xml': {
+       id: '/sitemap.xml'
+       path: '/sitemap.xml'
+@@ -368,6 +388,7 @@ const rootRouteChildren: RootRouteChildren = {
+   RunningShoesRoute: RunningShoesRoute,
+   SandalsRoute: SandalsRoute,
+   SearchRoute: SearchRoute,
++  SellersRoute: SellersRoute,
+   SitemapDotxmlRoute: SitemapDotxmlRoute,
+   SkechersRoute: SkechersRoute,
+   SlippersRoute: SlippersRoute,
+diff --git a/src/routes/__root.tsx b/src/routes/__root.tsx
+index 35cdd76..711638d 100644
+--- a/src/routes/__root.tsx
++++ b/src/routes/__root.tsx
+@@ -11,7 +11,13 @@ import {
+ } from "@tanstack/react-router";
+ import { useEffect, type ReactNode } from "react";
+ 
++import { createServerFn } from "@tanstack/react-start";
+ import appCss from "../styles.css?url";
++import { fetchSellers } from "../lib/sellers";
++import { SellersProvider } from "../lib/sellers-context";
++
++// Seller list for Instagram links on product cards (cached for an hour on the server).
++const getSellers = createServerFn({ method: "GET" }).handler(() => fetchSellers());
+ import { reportLovableError } from "../lib/lovable-error-reporting";
+ 
+ function NotFoundComponent() {
+@@ -102,6 +108,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+     ],
+   }),
++  loader: () => getSellers(),
++  staleTime: 60 * 60 * 1000,
+   staticData: { sitemap: false },
+   shellComponent: RootShell,
+   component: RootComponent,
+@@ -142,11 +150,14 @@ function RootShell({ children }: { children: ReactNode }) {
+ 
+ function RootComponent() {
+   const { queryClient } = Route.useRouteContext();
++  const sellers = Route.useLoaderData() ?? [];
+ 
+   return (
+     <QueryClientProvider client={queryClient}>
+-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+-      <Outlet />
++      <SellersProvider sellers={sellers}>
++        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
++        <Outlet />
++      </SellersProvider>
+     </QueryClientProvider>
+   );
+ }
+diff --git a/src/routes/ar.index.tsx b/src/routes/ar.index.tsx
+index 3f04be6..b6005c5 100644
+--- a/src/routes/ar.index.tsx
++++ b/src/routes/ar.index.tsx
+@@ -192,14 +192,16 @@ function ArabicLanding() {
+                 {trendingProducts.slice(0, 8).map((product) => {
+                   const productUrl = getProductUrl(product.product_url);
+                   return (
+-                    <a
+-                      key={product.id}
++                    <div key={product.id} className="relative group overflow-hidden rounded-2xl border border-border bg-background">
++                      {productUrl && (
++                        <a
+                       href={productUrl ?? undefined}
+                       target={productUrl ? "_blank" : undefined}
+                       rel={productUrl ? "nofollow noopener noreferrer" : undefined}
+                       aria-label={`اعرض ${product.title}${productUrl ? " في صفحة المتجر" : ""}`}
+-                      className="group overflow-hidden rounded-2xl border border-border bg-background"
+-                    >
++                          className="absolute inset-0 z-[1] rounded-2xl"
++                        />
++                      )}
+                       <div className="aspect-square overflow-hidden bg-muted">
+                         {product.image_url ? (
+                           <img src={product.image_url} alt="" loading="lazy" className="h-full w-full object-contain" />
+@@ -211,10 +213,10 @@ function ArabicLanding() {
+                         <p className="text-xs font-semibold text-muted-foreground">Trending: {product.trending_query}</p>
+                         <h3 dir="ltr" className="mt-1 line-clamp-2 min-h-12 text-start font-display font-bold text-foreground">{product.title}</h3>
+                         <p className="mt-1 font-semibold text-primary">{formatEGP(product.price_egp)}</p>
+-                        <SellerBadge name={getSellerName(product.product_url, product.display_name, "ar")} logoUrl={product.profile_pic_url} lang="ar" className="mt-3" />
++                        <SellerBadge productUrl={product.product_url} name={getSellerName(product.product_url, product.display_name, "ar")} logoUrl={product.profile_pic_url} lang="ar" className="mt-3" />
+                         {productUrl && <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">شوف المنتج <ArrowLeft className="h-4 w-4" /></p>}
+                       </div>
+-                    </a>
++                    </div>
+                   );
+                 })}
+               </div>
+@@ -281,7 +283,10 @@ function ArabicLanding() {
+           <p className="text-sm text-muted-foreground">waggado موقع بحث ومقارنة. إحنا مبنبيعش المنتجات ومبنتأكدش إنها أصلية، والأسعار والمقاسات المتاحة ممكن تتغيّر. اتأكد من المتجر قبل ما تدفع.</p>
+           <div className="mt-4 flex flex-col items-center justify-between gap-3 text-sm sm:flex-row">
+             <p className="font-semibold text-foreground">waggado — لاقي مقاسك في مصر 🇪🇬</p>
+-            <Link to="/search" className="inline-flex items-center gap-1 font-semibold text-primary">كل الأحذية <ArrowLeft className="h-4 w-4" /></Link>
++            <div className="flex gap-4">
++              <Link to="/sellers" className="font-semibold text-primary">كل المتاجر</Link>
++              <Link to="/search" className="inline-flex items-center gap-1 font-semibold text-primary">كل الأحذية <ArrowLeft className="h-4 w-4" /></Link>
++            </div>
+           </div>
+         </div>
+       </footer>
+diff --git a/src/routes/index.tsx b/src/routes/index.tsx
+index 00be6f0..04b4927 100644
+--- a/src/routes/index.tsx
++++ b/src/routes/index.tsx
+@@ -252,13 +252,18 @@ function Landing() {
+                         key={product.id}
+                         className="basis-[82%] pl-3 sm:basis-1/2 lg:basis-1/4"
+                       >
+-                        <a
+-                          href={productUrl ?? undefined}
+-                          aria-label={`View ${product.title}${productUrl ? " product page" : ""}`}
+-                          className={`group block h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
++                        <div
++                          className={`relative group block h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
+                             productUrl ? "cursor-pointer" : "cursor-default"
+                           }`}
+                         >
++                          {productUrl && (
++                            <a
++                              href={productUrl ?? undefined}
++                              aria-label={`View ${product.title}${productUrl ? " product page" : ""}`}
++                              className="absolute inset-0 z-[1] rounded-2xl"
++                            />
++                          )}
+                           <div className="aspect-square overflow-hidden bg-muted">
+                             <TrendingProductImage src={product.image_url} title={product.title} />
+                           </div>
+@@ -274,6 +279,7 @@ function Landing() {
+                             </p>
+                             <SellerBadge
+                               name={getSellerName(product.product_url, product.display_name)}
++                              productUrl={product.product_url}
+                               logoUrl={product.profile_pic_url}
+                               className="mt-3"
+                             />
+@@ -283,7 +289,7 @@ function Landing() {
+                               </p>
+                             )}
+                           </div>
+-                        </a>
++                        </div>
+                       </CarouselItem>
+                     );
+                   })}
+diff --git a/src/routes/search.tsx b/src/routes/search.tsx
+index b896b04..6b01773 100644
+--- a/src/routes/search.tsx
++++ b/src/routes/search.tsx
+@@ -1,4 +1,4 @@
+-import { createFileRoute } from "@tanstack/react-router";
++import { Link, createFileRoute } from "@tanstack/react-router";
+ import { useQuery } from "@tanstack/react-query";
+ import { useEffect, useState } from "react";
+ import { SiteHeader } from "@/components/site-header";
+@@ -409,14 +409,19 @@ function SearchPage() {
+               {products.map((p, index) => {
+                 const productUrl = getProductUrl(p.product_url);
+                 return (
+-                  <a
++                  <div
+                     key={p.id}
+-                    href={productUrl ?? undefined}
+-                    aria-label={`View ${p.title}${productUrl ? " product page" : ""}`}
+-                    className={`group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
++                    className={`relative group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
+                       productUrl ? "cursor-pointer" : "cursor-default"
+                     }`}
+                   >
++                    {productUrl && (
++                      <a
++                        href={productUrl ?? undefined}
++                        aria-label={`View ${p.title}${productUrl ? " product page" : ""}`}
++                        className="absolute inset-0 z-[1] rounded-2xl"
++                      />
++                    )}
+                     <div className="aspect-square overflow-hidden bg-muted">
+                       <ProductImage
+                         src={p.image_url}
+@@ -448,6 +453,7 @@ function SearchPage() {
+                       )}
+                       <SellerBadge
+                         name={getSellerName(p.product_url, p.display_name)}
++                        productUrl={p.product_url}
+                         logoUrl={p.profile_pic_url}
+                         className="mt-3"
+                       />
+@@ -455,7 +461,7 @@ function SearchPage() {
+                         <p className="mt-3 text-sm font-semibold text-primary">View product →</p>
+                       )}
+                     </div>
+-                  </a>
++                  </div>
+                 );
+               })}
+             </div>
+@@ -525,7 +531,10 @@ function SearchPage() {
+ 
+       <footer className="mt-12 border-t border-border bg-card">
+         <div className="mx-auto max-w-6xl px-4 py-6 text-center text-sm text-muted-foreground">
+-          waggado — find your perfect fit, Egypt 🇪🇬
++          waggado — find your perfect fit, Egypt 🇪🇬 ·{" "}
++          <Link to="/sellers" className="font-semibold text-primary hover:underline">
++            All shoe stores
++          </Link>
+         </div>
+       </footer>
+     </div>
+diff --git a/src/routes/sellers.tsx b/src/routes/sellers.tsx
+new file mode 100644
+index 0000000..93bdb56
+--- /dev/null
++++ b/src/routes/sellers.tsx
+@@ -0,0 +1,222 @@
++import { createServerFn } from "@tanstack/react-start";
++import { Link, createFileRoute } from "@tanstack/react-router";
++import { ExternalLink, Instagram } from "lucide-react";
++import { SiteHeader } from "@/components/site-header";
++import { SiteFooter } from "@/components/site-footer";
++import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
++import { formatCount, formatNumber } from "@/lib/format";
++import { fetchSellers, type Seller } from "@/lib/sellers";
++
++const SITE_URL = "https://waggado.app";
++const PAGE_URL = `${SITE_URL}/sellers`;
++
++const getSellersPageData = createServerFn({ method: "GET" }).handler(() => fetchSellers());
++
++function compactNumber(value: number) {
++  if (value >= 1_000_000) return `${Math.floor(value / 100_000) / 10}M`;
++  if (value >= 1_000) return `${Math.floor(value / 1_000)}K`;
++  return String(value);
++}
++
++function totals(sellers: Seller[]) {
++  return {
++    stores: sellers.length,
++    listings: sellers.reduce((sum, seller) => sum + seller.listingCount, 0),
++  };
++}
++
++export const Route = createFileRoute("/sellers")({
++  loader: () => getSellersPageData(),
++  head: ({ loaderData }) => {
++    const sellers = loaderData ?? [];
++    const { stores, listings } = totals(sellers);
++    const title =
++      stores > 0
++        ? `${stores} Shoe Stores in Egypt — Instagram & Websites | waggado`
++        : "Shoe Stores in Egypt | waggado";
++    const description =
++      stores > 0
++        ? `The ${stores} independent shoe stores whose ${formatCount(listings)} listings you can compare on waggado, with links to each store’s Instagram page and website.`
++        : "Independent shoe stores in Egypt listed on waggado, with links to their Instagram pages and websites.";
++    const structuredData = {
++      "@context": "https://schema.org",
++      "@graph": [
++        {
++          "@type": "CollectionPage",
++          name: title,
++          url: PAGE_URL,
++          description,
++          inLanguage: "en",
++        },
++        {
++          "@type": "ItemList",
++          name: "Shoe stores in Egypt listed on waggado",
++          numberOfItems: stores,
++          itemListElement: sellers.map((seller, index) => ({
++            "@type": "ListItem",
++            position: index + 1,
++            item: {
++              "@type": "Store",
++              name: `@${seller.username}`,
++              url: `https://${seller.storeDomain}`,
++              sameAs: [seller.instagramUrl],
++              address: { "@type": "PostalAddress", addressCountry: "EG" },
++            },
++          })),
++        },
++        {
++          "@type": "BreadcrumbList",
++          itemListElement: [
++            { "@type": "ListItem", position: 1, name: "waggado", item: SITE_URL },
++            { "@type": "ListItem", position: 2, name: "Shoe stores", item: PAGE_URL },
++          ],
++        },
++      ],
++    };
++    return {
++      meta: [
++        { title },
++        { name: "description", content: description },
++        { property: "og:title", content: title },
++        { property: "og:description", content: description },
++        { property: "og:url", content: PAGE_URL },
++        { property: "og:type", content: "website" },
++      ],
++      links: [{ rel: "canonical", href: PAGE_URL }],
++      scripts: [
++        {
++          type: "application/ld+json",
++          children: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
++        },
++      ],
++    };
++  },
++  staticData: { sitemap: true },
++  component: SellersPage,
++});
++
++function SellersPage() {
++  const sellers = Route.useLoaderData() ?? [];
++  const { stores, listings } = totals(sellers);
++
++  return (
++    <div className="min-h-screen bg-background">
++      <SiteHeader
++        rightContent={
++          stores > 0 ? (
++            <p className="text-sm font-semibold text-muted-foreground">
++              {formatNumber(stores)} stores{" "}
++              <span className="text-foreground">{formatCount(listings)} listings</span>
++            </p>
++          ) : undefined
++        }
++      />
++
++      <main className="mx-auto max-w-6xl px-4 py-8">
++        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
++          <Link to="/" className="hover:text-primary">
++            waggado
++          </Link>{" "}
++          / <span className="text-foreground">Shoe stores</span>
++        </nav>
++
++        <section className="mt-4">
++          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
++            Who sells the shoes on waggado
++          </p>
++          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
++            Shoe stores in Egypt
++          </h1>
++          <p className="mt-3 max-w-2xl text-muted-foreground">
++            {stores > 0
++              ? `Every shoe on waggado comes from one of these ${formatNumber(stores)} independent online stores, with ${formatCount(listings)} listings between them. Check a store’s Instagram page or website before you buy, and order directly from the store.`
++              : "The store list is temporarily unavailable. Please try again later."}
++          </p>
++          <p className="mt-2 max-w-3xl text-xs text-muted-foreground">
++            waggado is a search tool: we don’t sell these products and we don’t verify that they are
++            authentic. Prices, stock and policies are set by each store.
++          </p>
++        </section>
++
++        {stores > 0 && (
++          <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
++            {sellers.map((seller) => (
++              <li
++                key={seller.username}
++                className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm"
++              >
++                <div className="flex items-center gap-3">
++                  <Avatar className="h-14 w-14 shrink-0 border border-border">
++                    <AvatarImage
++                      src={seller.profilePicUrl ?? undefined}
++                      alt={`${seller.username} logo`}
++                      loading="lazy"
++                    />
++                    <AvatarFallback className="text-lg font-bold">
++                      {seller.username.slice(0, 1).toUpperCase()}
++                    </AvatarFallback>
++                  </Avatar>
++                  <div className="min-w-0">
++                    <h2 className="truncate font-display text-lg font-bold text-foreground">
++                      @{seller.username}
++                    </h2>
++                    <p className="truncate text-sm text-muted-foreground">{seller.storeDomain}</p>
++                  </div>
++                </div>
++                <p className="mt-4 text-sm text-muted-foreground">
++                  <span className="font-semibold text-foreground">
++                    {formatNumber(seller.listingCount)}
++                  </span>{" "}
++                  shoe listings
++                  {seller.followers !== null && (
++                    <>
++                      {" · "}
++                      <span className="font-semibold text-foreground">
++                        {compactNumber(seller.followers)}
++                      </span>{" "}
++                      Instagram followers
++                    </>
++                  )}
++                </p>
++                <div className="mt-4 flex flex-wrap gap-2">
++                  <a
++                    href={seller.instagramUrl}
++                    target="_blank"
++                    rel="nofollow noopener noreferrer"
++                    className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
++                  >
++                    <Instagram className="h-4 w-4" aria-hidden="true" />
++                    Instagram
++                  </a>
++                  <a
++                    href={`https://${seller.storeDomain}`}
++                    target="_blank"
++                    rel="nofollow noopener noreferrer"
++                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
++                  >
++                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
++                    Website
++                  </a>
++                </div>
++              </li>
++            ))}
++          </ul>
++        )}
++
++        <section className="mt-12 max-w-3xl">
++          <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
++            How stores get on waggado
++          </h2>
++          <p className="mt-2 text-muted-foreground">
++            waggado lists Egyptian shoe stores that sell online through their own website and
++            promote on Instagram. Listings are updated from each store’s website. A store being
++            listed here is not an endorsement: always check the store’s reviews, delivery and return
++            policy before paying.
++          </p>
++        </section>
++      </main>
++
++      <SiteFooter />
++    </div>
++  );
++}
+diff --git a/src/test/sellers.test.tsx b/src/test/sellers.test.tsx
+new file mode 100644
+index 0000000..a81f349
+--- /dev/null
++++ b/src/test/sellers.test.tsx
+@@ -0,0 +1,77 @@
++import { describe, expect, it } from "vitest";
++import { renderToStaticMarkup } from "react-dom/server";
++import { SellerBadge } from "@/components/seller-badge";
++import { findSeller, parseSellers } from "@/lib/sellers";
++import { SellersProvider } from "@/lib/sellers-context";
++
++const rows = [
++  {
++    username: "ParosStore",
++    instagram_url: "javascript:alert(1)",
++    display_name: "Paros store",
++    profile_pic_url: "https://cdn.example/p.jpg",
++    store_domain: "parosstore.com",
++    listing_count: "2320",
++    followers: "59547",
++  },
++  {
++    username: "art_sneakerss",
++    display_name: "sneakers 👟",
++    profile_pic_url: "http://insecure.example/a.jpg",
++    store_domain: "artsneakr.com",
++    listing_count: 964,
++    followers: null,
++  },
++  { username: "bad name!", store_domain: "x.com", listing_count: 5 },
++];
++
++describe("parseSellers", () => {
++  it("keeps valid sellers, builds Instagram links itself and sorts by listings", () => {
++    const sellers = parseSellers(rows);
++    expect(sellers.map((s) => s.username)).toEqual(["parosstore", "art_sneakerss"]);
++    expect(sellers[0]?.instagramUrl).toBe("https://www.instagram.com/parosstore/");
++    expect(sellers[0]?.followers).toBe(59547);
++    expect(sellers[1]?.profilePicUrl).toBeNull();
++    expect(sellers[1]?.followers).toBeNull();
++  });
++
++  it("returns an empty list for bad input", () => {
++    expect(parseSellers(null)).toEqual([]);
++  });
++});
++
++describe("findSeller", () => {
++  it("matches a product to its seller by website, ignoring www", () => {
++    const sellers = parseSellers(rows);
++    expect(findSeller(sellers, "https://www.parosstore.com/products/x")?.username).toBe(
++      "parosstore",
++    );
++    expect(findSeller(sellers, "https://unknown.com/p")).toBeUndefined();
++    expect(findSeller(sellers, null)).toBeUndefined();
++  });
++});
++
++describe("SellerBadge with sellers", () => {
++  it("links the seller to Instagram and keeps the authenticity note", () => {
++    const html = renderToStaticMarkup(
++      <SellersProvider sellers={parseSellers(rows)}>
++        <SellerBadge
++          name="parosstore.com"
++          logoUrl={null}
++          productUrl="https://parosstore.com/products/x"
++        />
++      </SellersProvider>,
++    );
++    expect(html).toContain('href="https://www.instagram.com/parosstore/"');
++    expect(html).toContain("@parosstore");
++    expect(html).toContain("waggado doesn’t verify authenticity");
++  });
++
++  it("shows the plain name when the seller is unknown", () => {
++    const html = renderToStaticMarkup(
++      <SellerBadge name="unknown.com" logoUrl={null} productUrl="https://unknown.com/p" />,
++    );
++    expect(html).toContain("unknown.com");
++    expect(html).not.toContain("instagram.com");
++  });
++});
+-- 
+2.43.0
+
