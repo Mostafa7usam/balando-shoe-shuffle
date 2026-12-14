@@ -7,6 +7,7 @@ import { z } from "zod";
 import { fetchSearchPage } from "@/lib/search-products";
 import { SellerBadge } from "@/components/seller-badge";
 import { getSellerName } from "@/lib/seller";
+import { track } from "@/lib/analytics";
 import {
   Pagination,
   PaginationContent,
@@ -201,6 +202,19 @@ function SearchPage() {
       ? { initialData: loaderData.productPage ?? undefined, staleTime: 60_000 }
       : {}),
   });
+
+  // Record a search once the visitor stops typing (1.5s), with how many results it found.
+  const searchTerm = debouncedSearch.trim();
+  const resultCount = productPage.totalCount;
+  useEffect(() => {
+    if (!searchTerm || isLoading) return;
+    const timeout = setTimeout(
+      () =>
+        track("search", { search_term: searchTerm, results_count: resultCount, size: size ?? "" }),
+      1500,
+    );
+    return () => clearTimeout(timeout);
+  }, [searchTerm, resultCount, isLoading, size]);
 
   const products = productPage.products;
   const availableColors = Object.keys(COLOR_SWATCHES);
