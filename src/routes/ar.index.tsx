@@ -126,7 +126,7 @@ function ArabicLanding() {
 
   // Tiles with a category page link there; the rest open a search.
   const types: [string, string, string | null][] = [
-    ["جزم رياضية", "sneaker", null],
+    ["كوتشيات", "sneaker", "/sneakers"],
     ["صنادل", "sandal", "/sandals"],
     ["شباشب", "slide", "/slippers"],
     ["بوت", "boot", "/boots"],

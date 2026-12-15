@@ -328,7 +328,7 @@ function Landing() {
               Compare prices by shoe type
             </h2>
             <p className="mt-2 text-muted-foreground">
-              Running shoes, slippers, clogs, boots and sandals from stores across Egypt.
+              Sneakers, running shoes, slippers, clogs, boots and sandals from stores across Egypt.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               {CATEGORIES.map((category) => (

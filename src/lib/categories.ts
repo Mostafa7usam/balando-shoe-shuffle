@@ -20,6 +20,29 @@ export type CategoryConfig = {
 
 export const CATEGORIES = [
   {
+    slug: "sneakers",
+    path: "/sneakers",
+    name: "Sneakers",
+    arName: "كوتشيات",
+    matches: ["sneaker"],
+    searchTerm: "sneaker",
+    groups: [
+      { name: "U.S. Polo Assn.", term: "assn" },
+      { name: "Guess", term: "guess" },
+      { name: "Tommy Hilfiger", term: "tommy" },
+      { name: "Karl Lagerfeld", term: "lagerfeld" },
+      { name: "Skechers", term: "skechers" },
+      { name: "Calvin Klein", term: "calvin" },
+      { name: "Puma", term: "puma" },
+      { name: "Adidas", term: "adidas" },
+      { name: "Reebok", term: "reebok" },
+      { name: "Leather", term: "leather" },
+      { name: "Suede", term: "suede" },
+      { name: "Slip-on", term: "slip" },
+    ],
+    tip: "Many stores list sneakers by model name only (for example Samba or 530), so if you know the model, search for it as well. Check the size chart too, because EU sizing varies between brands.",
+  },
+  {
     slug: "running-shoes",
     path: "/running-shoes",
     name: "Running shoes",
