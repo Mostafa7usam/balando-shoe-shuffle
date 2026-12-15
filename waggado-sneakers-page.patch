@@ -1,0 +1,209 @@
+From 2b313a8e714de61361c8ba4c6c2310f275bad594 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 23:09:43 +0200
+Subject: [PATCH] Add /sneakers landing page and link it from EN and AR
+ homepages
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LBYgFi59Dxx5CRk574P1JC
+---
+ src/lib/categories.ts   | 23 +++++++++++++++++++++++
+ src/routeTree.gen.ts    | 21 +++++++++++++++++++++
+ src/routes/ar.index.tsx |  2 +-
+ src/routes/index.tsx    |  2 +-
+ src/routes/sneakers.tsx | 21 +++++++++++++++++++++
+ 5 files changed, 67 insertions(+), 2 deletions(-)
+ create mode 100644 src/routes/sneakers.tsx
+
+diff --git a/src/lib/categories.ts b/src/lib/categories.ts
+index 175554c..5b2de40 100644
+--- a/src/lib/categories.ts
++++ b/src/lib/categories.ts
+@@ -19,6 +19,29 @@ export type CategoryConfig = {
+ };
+ 
+ export const CATEGORIES = [
++  {
++    slug: "sneakers",
++    path: "/sneakers",
++    name: "Sneakers",
++    arName: "كوتشيات",
++    matches: ["sneaker"],
++    searchTerm: "sneaker",
++    groups: [
++      { name: "U.S. Polo Assn.", term: "assn" },
++      { name: "Guess", term: "guess" },
++      { name: "Tommy Hilfiger", term: "tommy" },
++      { name: "Karl Lagerfeld", term: "lagerfeld" },
++      { name: "Skechers", term: "skechers" },
++      { name: "Calvin Klein", term: "calvin" },
++      { name: "Puma", term: "puma" },
++      { name: "Adidas", term: "adidas" },
++      { name: "Reebok", term: "reebok" },
++      { name: "Leather", term: "leather" },
++      { name: "Suede", term: "suede" },
++      { name: "Slip-on", term: "slip" },
++    ],
++    tip: "Many stores list sneakers by model name only (for example Samba or 530), so if you know the model, search for it as well. Check the size chart too, because EU sizing varies between brands.",
++  },
+   {
+     slug: "running-shoes",
+     path: "/running-shoes",
+diff --git a/src/routeTree.gen.ts b/src/routeTree.gen.ts
+index 41980a4..b3e8b58 100644
+--- a/src/routeTree.gen.ts
++++ b/src/routeTree.gen.ts
+@@ -25,6 +25,7 @@ import { Route as SellersRouteImport } from './routes/sellers'
+ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+ import { Route as SkechersRouteImport } from './routes/skechers'
+ import { Route as SlippersRouteImport } from './routes/slippers'
++import { Route as SneakersRouteImport } from './routes/sneakers'
+ import { Route as ArIndexRouteImport } from './routes/ar.index'
+ 
+ const IndexRoute = IndexRouteImport.update({
+@@ -107,6 +108,11 @@ const SlippersRoute = SlippersRouteImport.update({
+   path: '/slippers',
+   getParentRoute: () => rootRouteImport,
+ } as any)
++const SneakersRoute = SneakersRouteImport.update({
++  id: '/sneakers',
++  path: '/sneakers',
++  getParentRoute: () => rootRouteImport,
++} as any)
+ const ArIndexRoute = ArIndexRouteImport.update({
+   id: '/ar/',
+   path: '/ar/',
+@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
+   '/sitemap.xml': typeof SitemapDotxmlRoute
+   '/skechers': typeof SkechersRoute
+   '/slippers': typeof SlippersRoute
++  '/sneakers': typeof SneakersRoute
+   '/ar/': typeof ArIndexRoute
+ }
+ export interface FileRoutesByTo {
+@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
+   '/sitemap.xml': typeof SitemapDotxmlRoute
+   '/skechers': typeof SkechersRoute
+   '/slippers': typeof SlippersRoute
++  '/sneakers': typeof SneakersRoute
+   '/ar': typeof ArIndexRoute
+ }
+ export interface FileRoutesById {
+@@ -169,6 +177,7 @@ export interface FileRoutesById {
+   '/sitemap.xml': typeof SitemapDotxmlRoute
+   '/skechers': typeof SkechersRoute
+   '/slippers': typeof SlippersRoute
++  '/sneakers': typeof SneakersRoute
+   '/ar/': typeof ArIndexRoute
+ }
+ export interface FileRouteTypes {
+@@ -190,6 +199,7 @@ export interface FileRouteTypes {
+     | '/sitemap.xml'
+     | '/skechers'
+     | '/slippers'
++    | '/sneakers'
+     | '/ar/'
+   fileRoutesByTo: FileRoutesByTo
+   to:
+@@ -209,6 +219,7 @@ export interface FileRouteTypes {
+     | '/sitemap.xml'
+     | '/skechers'
+     | '/slippers'
++    | '/sneakers'
+     | '/ar'
+   id:
+     | '__root__'
+@@ -228,6 +239,7 @@ export interface FileRouteTypes {
+     | '/sitemap.xml'
+     | '/skechers'
+     | '/slippers'
++    | '/sneakers'
+     | '/ar/'
+   fileRoutesById: FileRoutesById
+ }
+@@ -248,6 +260,7 @@ export interface RootRouteChildren {
+   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+   SkechersRoute: typeof SkechersRoute
+   SlippersRoute: typeof SlippersRoute
++  SneakersRoute: typeof SneakersRoute
+   ArIndexRoute: typeof ArIndexRoute
+ }
+ 
+@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
+       preLoaderRoute: typeof SlippersRouteImport
+       parentRoute: typeof rootRouteImport
+     }
++    '/sneakers': {
++      id: '/sneakers'
++      path: '/sneakers'
++      fullPath: '/sneakers'
++      preLoaderRoute: typeof SneakersRouteImport
++      parentRoute: typeof rootRouteImport
++    }
+     '/ar/': {
+       id: '/ar/'
+       path: '/ar'
+@@ -392,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
+   SitemapDotxmlRoute: SitemapDotxmlRoute,
+   SkechersRoute: SkechersRoute,
+   SlippersRoute: SlippersRoute,
++  SneakersRoute: SneakersRoute,
+   ArIndexRoute: ArIndexRoute,
+ }
+ export const routeTree = rootRouteImport
+diff --git a/src/routes/ar.index.tsx b/src/routes/ar.index.tsx
+index cff916a..c2f919f 100644
+--- a/src/routes/ar.index.tsx
++++ b/src/routes/ar.index.tsx
+@@ -126,7 +126,7 @@ function ArabicLanding() {
+ 
+   // Tiles with a category page link there; the rest open a search.
+   const types: [string, string, string | null][] = [
+-    ["جزم رياضية", "sneaker", null],
++    ["كوتشيات", "sneaker", "/sneakers"],
+     ["صنادل", "sandal", "/sandals"],
+     ["شباشب", "slide", "/slippers"],
+     ["بوت", "boot", "/boots"],
+diff --git a/src/routes/index.tsx b/src/routes/index.tsx
+index 78b0aea..8bd4e8f 100644
+--- a/src/routes/index.tsx
++++ b/src/routes/index.tsx
+@@ -328,7 +328,7 @@ function Landing() {
+               Compare prices by shoe type
+             </h2>
+             <p className="mt-2 text-muted-foreground">
+-              Running shoes, slippers, clogs, boots and sandals from stores across Egypt.
++              Sneakers, running shoes, slippers, clogs, boots and sandals from stores across Egypt.
+             </p>
+             <div className="mt-5 flex flex-wrap gap-2">
+               {CATEGORIES.map((category) => (
+diff --git a/src/routes/sneakers.tsx b/src/routes/sneakers.tsx
+new file mode 100644
+index 0000000..ff54404
+--- /dev/null
++++ b/src/routes/sneakers.tsx
+@@ -0,0 +1,21 @@
++import { createServerFn } from "@tanstack/react-start";
++import { createFileRoute } from "@tanstack/react-router";
++import { CategoryPage, buildCategoryHead } from "@/components/category-page";
++import { loadCategoryData } from "@/lib/category-data";
++import { getCategory } from "@/lib/categories";
++
++const category = getCategory("sneakers")!;
++const getSneakersData = createServerFn({ method: "GET" }).handler(() =>
++  loadCategoryData("sneakers"),
++);
++
++export const Route = createFileRoute("/sneakers")({
++  loader: () => getSneakersData(),
++  head: ({ loaderData }) => buildCategoryHead(category, loaderData),
++  staticData: { sitemap: true },
++  component: SneakersPage,
++});
++
++function SneakersPage() {
++  return <CategoryPage category={category} data={Route.useLoaderData()} />;
++}
+-- 
+2.43.0
+
