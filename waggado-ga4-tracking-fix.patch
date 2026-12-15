@@ -1,0 +1,132 @@
+From 7b43b421769390baf7238b8abe338376ec24a8d5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 14 Dec 2026 10:39:36 +0200
+Subject: [PATCH] Fix GA4 tracking: fire GTM pageview, track seller clicks and
+ searches
+
+GTM was loaded without the gtm.js dataLayer event, so tags on All Pages
+never fired and GA4 recorded no sessions. Push gtm.js before loading the
+container, record clicks out to seller Instagram pages (seller_click) and
+other external sites (outbound_click), and record searches with result count.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LBYgFmRdbfeszLyevceAny
+---
+ src/lib/analytics.ts  | 44 +++++++++++++++++++++++++++++++++++++++++++
+ src/routes/__root.tsx |  8 ++------
+ src/routes/search.tsx | 14 ++++++++++++++
+ 3 files changed, 60 insertions(+), 6 deletions(-)
+ create mode 100644 src/lib/analytics.ts
+
+diff --git a/src/lib/analytics.ts b/src/lib/analytics.ts
+new file mode 100644
+index 0000000..a6d1be1
+--- /dev/null
++++ b/src/lib/analytics.ts
+@@ -0,0 +1,44 @@
++// Minimal GTM dataLayer helpers. GA4 tags in the GTM container (GTM-MLNWTBW9)
++// pick these events up; nothing here talks to GA4 directly.
++
++type DataLayerEvent = { event: string } & Record<string, unknown>;
++
++declare global {
++  interface Window {
++    dataLayer?: unknown[];
++  }
++}
++
++export function track(event: string, params: Record<string, unknown> = {}): void {
++  if (typeof window === "undefined") return;
++  window.dataLayer = window.dataLayer || [];
++  const payload: DataLayerEvent = { event, ...params };
++  window.dataLayer.push(payload);
++}
++
++// Runs inline in <head> before gtm.js loads. It must push the `gtm.js` event,
++// otherwise GTM's "All Pages" / "Initialization" triggers never fire and the
++// GA4 tag sends nothing. It also records clicks out to seller Instagram pages
++// (seller_click) and to any other external site (outbound_click), which is the
++// main signal for whether visitors use waggado to find sellers.
++export const GTM_BOOTSTRAP_SCRIPT = `
++window.dataLayer = window.dataLayer || [];
++window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
++document.addEventListener("click", function (e) {
++  var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
++  if (!a) return;
++  var u;
++  try { u = new URL(a.href, location.href); } catch (err) { return; }
++  if (u.hostname === location.hostname || !/^https?:$/.test(u.protocol)) return;
++  var ig = /(^|\\.)instagram\\.com$/.test(u.hostname);
++  var seller = ig ? (u.pathname.split("/").filter(Boolean)[0] || "") : "";
++  window.dataLayer.push({
++    event: ig ? "seller_click" : "outbound_click",
++    link_url: a.href,
++    link_domain: u.hostname,
++    seller: seller === "p" || seller === "reel" ? "" : seller,
++    click_type: ig && /^\\/(p|reel)\\//.test(u.pathname) ? "product" : ig ? "profile" : "other",
++    page_path: location.pathname
++  });
++}, true);
++`.trim();
+diff --git a/src/routes/__root.tsx b/src/routes/__root.tsx
+index e033b8e..d628fb0 100644
+--- a/src/routes/__root.tsx
++++ b/src/routes/__root.tsx
+@@ -19,6 +19,7 @@ import { SellersProvider } from "../lib/sellers-context";
+ // Seller list for Instagram links on product cards (cached for an hour on the server).
+ const getSellers = createServerFn({ method: "GET" }).handler(() => fetchSellers());
+ import { reportLovableError } from "../lib/lovable-error-reporting";
++import { GTM_BOOTSTRAP_SCRIPT } from "../lib/analytics";
+ 
+ function NotFoundComponent() {
+   return (
+@@ -128,13 +129,8 @@ function RootShell({ children }: { children: ReactNode }) {
+   return (
+     <html lang={lang} dir={dir}>
+       <head>
++        <script dangerouslySetInnerHTML={{ __html: GTM_BOOTSTRAP_SCRIPT }} />
+         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MLNWTBW9" />
+-        <script
+-          dangerouslySetInnerHTML={{
+-            __html:
+-              "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());",
+-          }}
+-        />
+         <HeadContent />
+         <script
+           async
+diff --git a/src/routes/search.tsx b/src/routes/search.tsx
+index 6b01773..93acd8d 100644
+--- a/src/routes/search.tsx
++++ b/src/routes/search.tsx
+@@ -7,6 +7,7 @@ import { z } from "zod";
+ import { fetchSearchPage } from "@/lib/search-products";
+ import { SellerBadge } from "@/components/seller-badge";
+ import { getSellerName } from "@/lib/seller";
++import { track } from "@/lib/analytics";
+ import {
+   Pagination,
+   PaginationContent,
+@@ -202,6 +203,19 @@ function SearchPage() {
+       : {}),
+   });
+ 
++  // Record a search once the visitor stops typing (1.5s), with how many results it found.
++  const searchTerm = debouncedSearch.trim();
++  const resultCount = productPage.totalCount;
++  useEffect(() => {
++    if (!searchTerm || isLoading) return;
++    const timeout = setTimeout(
++      () =>
++        track("search", { search_term: searchTerm, results_count: resultCount, size: size ?? "" }),
++      1500,
++    );
++    return () => clearTimeout(timeout);
++  }, [searchTerm, resultCount, isLoading, size]);
++
+   const products = productPage.products;
+   const availableColors = Object.keys(COLOR_SWATCHES);
+ 
+-- 
+2.43.0
+
