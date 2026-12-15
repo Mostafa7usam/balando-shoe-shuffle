@@ -19,6 +19,7 @@ import { SellersProvider } from "../lib/sellers-context";
 // Seller list for Instagram links on product cards (cached for an hour on the server).
 const getSellers = createServerFn({ method: "GET" }).handler(() => fetchSellers());
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { GTM_BOOTSTRAP_SCRIPT } from "../lib/analytics";
 
 function NotFoundComponent() {
   return (
@@ -128,13 +129,8 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang={lang} dir={dir}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: GTM_BOOTSTRAP_SCRIPT }} />
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MLNWTBW9" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());",
-          }}
-        />
         <HeadContent />
         <script
           async
