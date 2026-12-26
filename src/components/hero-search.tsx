@@ -58,31 +58,33 @@ export function HeroSearch({ lang }: HeroSearchProps) {
       }}
     >
       <div className="relative">
-        <Search className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink" />
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           aria-label={copy.inputLabel}
           placeholder={copy.placeholder}
-          className="w-full rounded-xl border border-input bg-card py-3.5 pe-4 ps-10 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full min-h-14 rounded-2xl bg-white pe-4 ps-12 text-ellipsis text-base font-medium text-ink placeholder:text-[#6b6156] focus:outline-none focus:ring-3 focus:ring-ring"
         />
       </div>
 
       <fieldset className="mt-4">
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {copy.sizeLabel}
-        </legend>
-        <div role="group" aria-label={copy.sizeGroupLabel} className="flex flex-wrap gap-2">
+        <legend className="mb-2.5 font-semibold text-foreground">{copy.sizeLabel}</legend>
+        <div
+          role="group"
+          aria-label={copy.sizeGroupLabel}
+          className="grid grid-cols-6 gap-2 sm:flex sm:flex-wrap"
+        >
           {SIZES.map((value) => (
             <button
               key={value}
               type="button"
               aria-pressed={size === value}
               onClick={() => setSize(size === value ? null : value)}
-              className={`h-11 min-w-11 rounded-lg border px-2 text-sm font-semibold transition-colors ${
+              className={`h-12 rounded-xl text-base font-semibold transition-colors sm:w-11.5 ${
                 size === value
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-input bg-card text-foreground hover:bg-accent"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-white text-ink hover:bg-sand"
               }`}
             >
               {value}
@@ -91,14 +93,18 @@ export function HeroSearch({ lang }: HeroSearchProps) {
         </div>
       </fieldset>
 
-      <button
-        type="submit"
-        className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-display font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:scale-[1.03]"
-      >
-        {size ? copy.submitWithSize(size) : copy.submitDefault}
-        <Arrow className="h-4 w-4" />
-      </button>
-      <p className="mt-3 text-sm text-muted-foreground">{copy.trust}</p>
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button
+          type="submit"
+          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-lg font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
+        >
+          {size ? copy.submitWithSize(size) : copy.submitDefault}
+          <Arrow className="h-4 w-4" />
+        </button>
+        <p className="w-full text-center text-sm text-foreground sm:w-auto sm:text-start sm:text-base">
+          {copy.trust}
+        </p>
+      </div>
     </form>
   );
 }

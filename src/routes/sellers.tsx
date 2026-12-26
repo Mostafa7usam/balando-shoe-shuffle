@@ -112,108 +112,109 @@ function SellersPage() {
         }
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-primary">
-            waggado
-          </Link>{" "}
-          / <span className="text-foreground">Shoe stores</span>
-        </nav>
+      <main>
+        <div className="on-dark">
+          <div className="mx-auto max-w-7xl px-4 pb-12 pt-6">
+            <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+              <Link to="/" className="hover:text-primary">
+                waggado
+              </Link>{" "}
+              / <span className="text-foreground">Shoe stores</span>
+            </nav>
 
-        <section className="mt-4">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Who sells the shoes on waggado
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-            Shoe stores in Egypt
-          </h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            {stores > 0
-              ? `Every shoe on waggado comes from one of these ${formatNumber(stores)} independent online stores, with ${formatCount(listings)} listings between them. Check a store’s Instagram page or website before you buy, and order directly from the store.`
-              : "The store list is temporarily unavailable. Please try again later."}
-          </p>
-          <p className="mt-2 max-w-3xl text-xs text-muted-foreground">
-            waggado is a search tool: we don’t sell these products and we don’t verify that they are
-            authentic. Prices, stock and policies are set by each store.
-          </p>
-        </section>
+            <section className="mt-6">
+              <p className="font-semibold text-primary">Who sells the shoes on waggado</p>
+              <h1 className="mt-2 font-display text-4xl font-bold leading-[1.1] text-foreground sm:text-6xl">
+                Shoe stores in Egypt
+              </h1>
+              <p className="mt-5 max-w-3xl text-lg text-foreground">
+                {stores > 0
+                  ? `Every shoe on waggado comes from one of these ${formatNumber(stores)} independent online stores, with ${formatCount(listings)} listings between them. Check a store’s Instagram page or website before you buy, and order directly from the store.`
+                  : "The store list is temporarily unavailable. Please try again later."}
+              </p>
+              <p className="mt-2 max-w-3xl text-xs text-muted-foreground">
+                waggado is a search tool: we don’t sell these products and we don’t verify that they
+                are authentic. Prices, stock and policies are set by each store.
+              </p>
+            </section>
+          </div>
+        </div>
 
-        {stores > 0 && (
-          <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {sellers.map((seller) => (
-              <li
-                key={seller.username}
-                className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm"
-              >
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-14 w-14 shrink-0 border border-border">
-                    <AvatarImage
-                      src={seller.profilePicUrl ?? undefined}
-                      alt={`${seller.username} logo`}
-                      loading="lazy"
-                    />
-                    <AvatarFallback className="text-lg font-bold">
-                      {seller.username.slice(0, 1).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <h2 className="truncate font-display text-lg font-bold text-foreground">
-                      @{seller.username}
-                    </h2>
-                    <p className="truncate text-sm text-muted-foreground">{seller.storeDomain}</p>
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-10">
+          {stores > 0 && (
+            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {sellers.map((seller) => (
+                <li key={seller.username} className="flex flex-col rounded-3xl bg-card p-5">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-14 w-14 shrink-0 border border-border">
+                      <AvatarImage
+                        src={seller.profilePicUrl ?? undefined}
+                        alt={`${seller.username} logo`}
+                        loading="lazy"
+                      />
+                      <AvatarFallback className="text-lg font-bold">
+                        {seller.username.slice(0, 1).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <h2 className="truncate font-display text-lg font-bold text-foreground">
+                        @{seller.username}
+                      </h2>
+                      <p className="truncate text-sm text-muted-foreground">{seller.storeDomain}</p>
+                    </div>
                   </div>
-                </div>
-                <p className="mt-4 text-sm text-muted-foreground">
-                  <span className="font-semibold text-foreground">
-                    {formatNumber(seller.listingCount)}
-                  </span>{" "}
-                  shoe listings
-                  {seller.followers !== null && (
-                    <>
-                      {" · "}
-                      <span className="font-semibold text-foreground">
-                        {compactNumber(seller.followers)}
-                      </span>{" "}
-                      Instagram followers
-                    </>
-                  )}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <a
-                    href={seller.instagramUrl}
-                    target="_blank"
-                    rel="nofollow noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-                  >
-                    <Instagram className="h-4 w-4" aria-hidden="true" />
-                    Instagram
-                  </a>
-                  <a
-                    href={`https://${seller.storeDomain}`}
-                    target="_blank"
-                    rel="nofollow noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
-                  >
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    Website
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    <span className="font-semibold text-foreground">
+                      {formatNumber(seller.listingCount)}
+                    </span>{" "}
+                    shoe listings
+                    {seller.followers !== null && (
+                      <>
+                        {" · "}
+                        <span className="font-semibold text-foreground">
+                          {compactNumber(seller.followers)}
+                        </span>{" "}
+                        Instagram followers
+                      </>
+                    )}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <a
+                      href={seller.instagramUrl}
+                      target="_blank"
+                      rel="nofollow noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                    >
+                      <Instagram className="h-4 w-4" aria-hidden="true" />
+                      Instagram
+                    </a>
+                    <a
+                      href={`https://${seller.storeDomain}`}
+                      target="_blank"
+                      rel="nofollow noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-11 rounded-xl border-[1.5px] border-foreground px-4 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+                    >
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      Website
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
 
-        <section className="mt-12 max-w-3xl">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-            How stores get on waggado
-          </h2>
-          <p className="mt-2 text-muted-foreground">
-            waggado lists Egyptian shoe stores that sell online through their own website and
-            promote on Instagram. Listings are updated from each store’s website. A store being
-            listed here is not an endorsement: always check the store’s reviews, delivery and return
-            policy before paying.
-          </p>
-        </section>
+          <section className="mt-12 max-w-3xl">
+            <h2 className="font-display text-3xl font-bold text-foreground">
+              How stores get on waggado
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              waggado lists Egyptian shoe stores that sell online through their own website and
+              promote on Instagram. Listings are updated from each store’s website. A store being
+              listed here is not an endorsement: always check the store’s reviews, delivery and
+              return policy before paying.
+            </p>
+          </section>
+        </div>
       </main>
 
       <SiteFooter />

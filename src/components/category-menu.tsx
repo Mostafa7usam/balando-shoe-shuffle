@@ -22,7 +22,7 @@ export function CategoryMenu() {
 function ShoeTypeMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent">
+      <DropdownMenuTrigger className="inline-flex items-center min-h-11 gap-1.5 rounded-xl border-[1.5px] border-foreground px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent max-[400px]:px-2.5 max-[400px]:text-[13px] sm:px-4 xl:text-base">
         Types
         <ChevronDown className="h-4 w-4" />
       </DropdownMenuTrigger>
@@ -40,7 +40,7 @@ function ShoeTypeMenu() {
 function BrandMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent">
+      <DropdownMenuTrigger className="inline-flex items-center min-h-11 gap-1.5 rounded-xl border-[1.5px] border-foreground px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent max-[400px]:px-2.5 max-[400px]:text-[13px] sm:px-4 xl:text-base">
         Brands
         <ChevronDown className="h-4 w-4" />
       </DropdownMenuTrigger>

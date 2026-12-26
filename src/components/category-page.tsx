@@ -151,181 +151,185 @@ export function CategoryPage({
         }
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-primary">
-            waggado
-          </Link>{" "}
-          / <span className="text-foreground">{label}</span>
-        </nav>
+      <main>
+        <div className="on-dark">
+          <div className="mx-auto max-w-7xl px-4 pb-12 pt-6">
+            <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+              <Link to="/" className="hover:text-primary">
+                waggado
+              </Link>{" "}
+              / <span className="text-foreground">{label}</span>
+            </nav>
 
-        <section className="mt-4">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            {label} in Egypt
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-            {label} in Egypt: compare prices
-          </h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            {isAvailable
-              ? `Compare ${formatCount(totalListings)} ${labelLower} listings from ${formatNumber(sellerCount)} independent stores in Egypt. Most are priced between ${p10} and ${p90}, with a typical price of ${typicalPrice}. Pick your size, compare prices in EGP, and buy directly from the store.`
-              : `${label} pricing data is temporarily unavailable.`}
-          </p>
-          <p className="mt-2 max-w-3xl text-xs text-muted-foreground">{DISCLAIMER}</p>
-        </section>
+            <section className="mt-6">
+              <p className="font-semibold text-primary">{label} in Egypt</p>
+              <h1 className="mt-2 font-display text-4xl font-bold leading-[1.1] text-foreground sm:text-6xl">
+                {label} in Egypt: compare prices
+              </h1>
+              <p className="mt-5 max-w-3xl text-lg text-foreground">
+                {isAvailable
+                  ? `Compare ${formatCount(totalListings)} ${labelLower} listings from ${formatNumber(sellerCount)} independent stores in Egypt. Most are priced between ${p10} and ${p90}, with a typical price of ${typicalPrice}. Pick your size, compare prices in EGP, and buy directly from the store.`
+                  : `${label} pricing data is temporarily unavailable.`}
+              </p>
+              <p className="mt-2 max-w-3xl text-xs text-muted-foreground">{DISCLAIMER}</p>
+            </section>
+          </div>
+        </div>
 
-        {groups.length > 0 && (
-          <nav aria-label={`Shop ${labelLower} by type or brand`} className="mt-7">
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-10">
+          {groups.length > 0 && (
+            <nav aria-label={`Shop ${labelLower} by type or brand`} className="mt-7">
+              <h2 className="mb-3 font-display text-xl font-bold text-foreground">
+                Shop by type or brand
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {groups.map(({ name, term, listings }) => (
+                  <Link
+                    key={name}
+                    to="/search"
+                    search={{
+                      q: (category.matches as readonly string[]).includes(term)
+                        ? term
+                        : `${term} ${category.searchTerm}`,
+                    }}
+                    className="rounded-xl border-[1.5px] border-foreground px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                  >
+                    {name} <span className="font-normal">({formatNumber(listings)})</span>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          )}
+
+          <section className="mt-10">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="font-display text-3xl font-bold text-foreground">
+                  Featured {labelLower}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Sold by independent online stores in Egypt. The cheapest store is shown first.
+                </p>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Showing {formatNumber(products.length)} of {formatCount(totalListings)} listings
+              </p>
+            </div>
+
+            {!isAvailable || products.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
+                {label} are temporarily unavailable. Please try again later.
+              </p>
+            ) : (
+              <ProductGrid products={products} />
+            )}
+          </section>
+
+          {groups.length > 0 && (
+            <section className="mt-12">
+              <h2 className="mb-4 font-display text-3xl font-bold text-foreground">
+                {label} price guide in Egypt
+              </h2>
+              <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+                <table className="w-full min-w-[32rem] text-left text-sm">
+                  <thead className="bg-muted text-foreground">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 font-semibold">
+                        Type or brand
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-semibold">
+                        Listings
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-semibold">
+                        Typical price
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groups.map((group) => (
+                      <tr key={group.name} className="border-t border-border">
+                        <th scope="row" className="px-4 py-3 font-medium text-foreground">
+                          {group.name} {labelLower}
+                        </th>
+                        <td className="px-4 py-3 text-muted-foreground">
+                          {formatNumber(group.listings)}
+                        </td>
+                        <td className="px-4 py-3 text-muted-foreground">
+                          {group.medianPrice === null ? "—" : formatEGP(group.medianPrice)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Typical price is the median listed price across stores, updated hourly from live
+                listings. A listing can appear in more than one row.
+              </p>
+            </section>
+          )}
+
+          {faq.length > 0 && (
+            <section className="mt-12">
+              <h2 className="mb-4 font-display text-3xl font-bold text-foreground">
+                Questions about {labelLower} in Egypt
+              </h2>
+              <div className="space-y-5">
+                {faq.map(({ q, a }) => (
+                  <div key={q}>
+                    <h3 className="font-display text-lg font-bold text-foreground">{q}</h3>
+                    <p className="mt-1 text-muted-foreground">{a}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-sand p-6">
+            <p className="font-medium text-foreground">
+              Looking for a specific size, color, or price? Filter all {labelLower} listings.
+            </p>
+            <Link
+              to="/search"
+              search={{ q: category.searchTerm }}
+              className="inline-flex items-center gap-2 min-h-12 rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              Filter {labelLower}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </section>
+
+          <nav aria-label="Other shoe types" className="mt-10">
             <h2 className="mb-3 font-display text-xl font-bold text-foreground">
-              Shop by type or brand
+              Compare other shoe types
             </h2>
             <div className="flex flex-wrap gap-2">
-              {groups.map(({ name, term, listings }) => (
+              {otherCategories.map((other) => (
                 <Link
-                  key={name}
-                  to="/search"
-                  search={{
-                    q: (category.matches as readonly string[]).includes(term)
-                      ? term
-                      : `${term} ${category.searchTerm}`,
-                  }}
-                  className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                  key={other.slug}
+                  to={other.path}
+                  className="rounded-xl border-[1.5px] border-foreground px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
                 >
-                  {name} <span className="text-muted-foreground">({formatNumber(listings)})</span>
+                  {other.name}
+                </Link>
+              ))}
+            </div>
+            <h2 className="mb-3 mt-6 font-display text-xl font-bold text-foreground">
+              Compare by brand
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {BRANDS.map((brand) => (
+                <Link
+                  key={brand.slug}
+                  to={brand.path}
+                  className="rounded-xl border-[1.5px] border-foreground px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                >
+                  {brand.slug === "on-running" ? "On running" : brand.name} shoes
                 </Link>
               ))}
             </div>
           </nav>
-        )}
-
-        <section className="mt-10">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-                Featured {labelLower}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Sold by independent online stores in Egypt. The cheapest store is shown first.
-              </p>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Showing {formatNumber(products.length)} of {formatCount(totalListings)} listings
-            </p>
-          </div>
-
-          {!isAvailable || products.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
-              {label} are temporarily unavailable. Please try again later.
-            </p>
-          ) : (
-            <ProductGrid products={products} />
-          )}
-        </section>
-
-        {groups.length > 0 && (
-          <section className="mt-12">
-            <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
-              {label} price guide in Egypt
-            </h2>
-            <div className="overflow-x-auto rounded-2xl border border-border">
-              <table className="w-full min-w-[32rem] text-left text-sm">
-                <thead className="bg-muted text-foreground">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">
-                      Type or brand
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-semibold">
-                      Listings
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-semibold">
-                      Typical price
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {groups.map((group) => (
-                    <tr key={group.name} className="border-t border-border">
-                      <th scope="row" className="px-4 py-3 font-medium text-foreground">
-                        {group.name} {labelLower}
-                      </th>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {formatNumber(group.listings)}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {group.medianPrice === null ? "—" : formatEGP(group.medianPrice)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Typical price is the median listed price across stores, updated hourly from live
-              listings. A listing can appear in more than one row.
-            </p>
-          </section>
-        )}
-
-        {faq.length > 0 && (
-          <section className="mt-12">
-            <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
-              Questions about {labelLower} in Egypt
-            </h2>
-            <div className="space-y-5">
-              {faq.map(({ q, a }) => (
-                <div key={q}>
-                  <h3 className="font-display text-lg font-bold text-foreground">{q}</h3>
-                  <p className="mt-1 text-muted-foreground">{a}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">
-            Looking for a specific size, color, or price? Filter all {labelLower} listings.
-          </p>
-          <Link
-            to="/search"
-            search={{ q: category.searchTerm }}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Filter {labelLower}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </section>
-
-        <nav aria-label="Other shoe types" className="mt-10">
-          <h2 className="mb-3 font-display text-xl font-bold text-foreground">
-            Compare other shoe types
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {otherCategories.map((other) => (
-              <Link
-                key={other.slug}
-                to={other.path}
-                className="rounded-full border border-primary/30 bg-accent px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                {other.name}
-              </Link>
-            ))}
-          </div>
-          <h2 className="mb-3 mt-6 font-display text-xl font-bold text-foreground">
-            Compare by brand
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {BRANDS.map((brand) => (
-              <Link
-                key={brand.slug}
-                to={brand.path}
-                className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
-              >
-                {brand.slug === "on-running" ? "On running" : brand.name} shoes
-              </Link>
-            ))}
-          </div>
-        </nav>
+        </div>
       </main>
 
       <SiteFooter />

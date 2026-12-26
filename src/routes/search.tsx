@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/logo";
 import { SiteHeader } from "@/components/site-header";
 import { Search, X } from "lucide-react";
 import { z } from "zod";
@@ -65,15 +66,7 @@ export const Route = createFileRoute("/search")({
         { name: "twitter:card", content: "summary_large_image" },
         ...(q || loadedSize ? [{ name: "robots", content: "noindex, follow" }] : []),
       ],
-      links: [
-        { rel: "canonical", href: "https://waggado.app/search" },
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap",
-        },
-      ],
+      links: [{ rel: "canonical", href: "https://waggado.app/search" }],
     };
   },
   staticData: { sitemap: true },
@@ -255,300 +248,320 @@ function SearchPage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        {/* Filters */}
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <h2 className="mb-4 font-display text-xl font-bold text-foreground">
-            Refine these results
-          </h2>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <main>
+        <div className="on-dark">
+          <div className="mx-auto max-w-7xl px-4 pb-12 pt-6">
+            <h1 className="font-display text-4xl font-bold leading-[1.1] text-foreground first-letter:uppercase sm:text-6xl">
+              {searchTerm ? `${searchTerm} shoes in Egypt` : "Shoes in Egypt"}
+            </h1>
             {/* Search */}
-            <div className="lg:col-span-2">
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div className="mt-6 max-w-2xl">
+              <label htmlFor="shoe-search" className="sr-only">
                 Search
               </label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink" />
                 <input
+                  id="shoe-search"
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
                     setPage(1);
                   }}
                   placeholder="Search by product name…"
-                  className="w-full rounded-lg border border-input bg-background py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="min-h-14 w-full rounded-2xl bg-white pl-12 pr-4 text-base font-medium text-ink placeholder:text-[#6b6156] focus:outline-none focus:ring-3 focus:ring-ring"
                 />
               </div>
             </div>
+          </div>
+        </div>
 
-            {/* Price range */}
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Price (EGP)
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  value={minPrice}
-                  onChange={(e) => {
-                    setMinPrice(e.target.value.replace(/\D/g, ""));
-                    setPage(1);
-                  }}
-                  placeholder="Min"
-                  inputMode="numeric"
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-                <span className="text-muted-foreground">–</span>
-                <input
-                  value={maxPrice}
-                  onChange={(e) => {
-                    setMaxPrice(e.target.value.replace(/\D/g, ""));
-                    setPage(1);
-                  }}
-                  placeholder="Max"
-                  inputMode="numeric"
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-              </div>
-            </div>
-
-            {/* Size */}
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Size (EU)
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {SIZES.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => {
-                      setSize(size === s ? null : s);
+        <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-20 pt-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+          {/* Filters */}
+          <section aria-label="Filters">
+            <h2 className="mb-4 font-display text-2xl font-bold text-foreground">
+              Refine these results
+            </h2>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1">
+              {/* Price range */}
+              <div>
+                <label className="mb-2 block font-semibold text-foreground">Price (EGP)</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    value={minPrice}
+                    onChange={(e) => {
+                      setMinPrice(e.target.value.replace(/\D/g, ""));
                       setPage(1);
                     }}
-                    className={`h-9 w-9 rounded-lg border text-sm font-medium transition-colors ${
-                      size === s
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-input bg-background text-foreground hover:bg-accent"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
+                    placeholder="Min"
+                    inputMode="numeric"
+                    className="min-h-12 w-full min-w-0 rounded-xl border-2 border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  <span className="text-muted-foreground">–</span>
+                  <input
+                    value={maxPrice}
+                    onChange={(e) => {
+                      setMaxPrice(e.target.value.replace(/\D/g, ""));
+                      setPage(1);
+                    }}
+                    placeholder="Max"
+                    inputMode="numeric"
+                    className="min-h-12 w-full min-w-0 rounded-xl border-2 border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                </div>
+              </div>
+
+              {/* Size */}
+              <div>
+                <label className="mb-2 block font-semibold text-foreground">Size (EU)</label>
+                <div className="flex flex-wrap gap-2">
+                  {SIZES.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => {
+                        setSize(size === s ? null : s);
+                        setPage(1);
+                      }}
+                      className={`h-11 w-11 rounded-xl border-2 text-base font-semibold transition-colors ${
+                        size === s
+                          ? "border-ink bg-ink text-cream"
+                          : "border-input bg-card text-foreground hover:bg-accent"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Colors */}
-          <div className="mt-5">
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Colors
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {availableColors.map((c) => {
-                const active = colors.includes(c);
-                return (
-                  <button
-                    key={c}
-                    onClick={() => toggleColor(c)}
-                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium capitalize transition-colors ${
-                      active
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-input bg-background text-foreground hover:bg-accent"
-                    }`}
-                  >
-                    <span
-                      className="h-3.5 w-3.5 rounded-full border border-border"
-                      style={{ backgroundColor: COLOR_SWATCHES[c] ?? "#ccc" }}
-                    />
-                    {c}
-                  </button>
-                );
-              })}
+            {/* Colors */}
+            <div className="mt-5">
+              <label className="mb-2 block font-semibold text-foreground">Colors</label>
+              <div className="flex flex-wrap gap-2">
+                {availableColors.map((c) => {
+                  const active = colors.includes(c);
+                  return (
+                    <button
+                      key={c}
+                      onClick={() => toggleColor(c)}
+                      className={`inline-flex items-center gap-2 min-h-10 rounded-xl border-[1.5px] px-3 text-sm font-medium capitalize transition-colors ${
+                        active
+                          ? "border-ink bg-ink text-cream"
+                          : "border-input bg-card text-foreground hover:bg-accent"
+                      }`}
+                    >
+                      <span
+                        className="h-3.5 w-3.5 rounded-full border border-border"
+                        style={{ backgroundColor: COLOR_SWATCHES[c] ?? "#ccc" }}
+                      />
+                      {c}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          {hasFilters && (
-            <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-              <p className="text-sm text-muted-foreground">
-                {productPage.totalCount} {productPage.totalCount === 1 ? "shoe" : "shoes"} found
-              </p>
-              <button
-                onClick={clearAll}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-              >
-                <X className="h-4 w-4" />
-                Clear all filters
-              </button>
-            </div>
-          )}
-        </section>
-
-        {/* Results */}
-        <section className="mt-8">
-          {isLoading ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="animate-pulse rounded-2xl border border-border bg-card">
-                  <div className="aspect-square rounded-t-2xl bg-muted" />
-                  <div className="space-y-2 p-4">
-                    <div className="h-4 w-3/4 rounded bg-muted" />
-                    <div className="h-3 w-1/2 rounded bg-muted" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : error ? (
-            <div className="rounded-2xl border border-destructive/30 bg-card py-12 text-center">
-              <p className="font-display text-xl font-bold text-foreground">Couldn’t load shoes</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Check the Supabase connection and try again.
-              </p>
-            </div>
-          ) : productPage.totalCount === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border bg-card py-20 text-center">
-              <p className="font-display text-xl font-bold text-foreground">No shoes match</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Try widening your price range or removing a filter.
-              </p>
-              {hasFilters && (
+            {hasFilters && (
+              <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+                <p className="text-sm text-muted-foreground">
+                  {productPage.totalCount} {productPage.totalCount === 1 ? "shoe" : "shoes"} found
+                </p>
                 <button
                   onClick={clearAll}
-                  className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4"
                 >
-                  Clear filters
+                  <X className="h-4 w-4" />
+                  Clear all filters
                 </button>
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {products.map((p, index) => {
-                const productUrl = getProductUrl(p.product_url);
-                return (
-                  <div
-                    key={p.id}
-                    className={`relative group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
-                      productUrl ? "cursor-pointer" : "cursor-default"
-                    }`}
-                  >
-                    {productUrl && (
-                      <a
-                        href={productUrl ?? undefined}
-                        aria-label={`View ${p.title}${productUrl ? " product page" : ""}`}
-                        className="absolute inset-0 z-[1] rounded-2xl"
-                      />
-                    )}
-                    <div className="aspect-square overflow-hidden bg-muted">
-                      <ProductImage
-                        src={p.image_url}
-                        title={p.title}
-                        loading={index < 4 ? "eager" : "lazy"}
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h3 className="mt-0.5 line-clamp-1 font-display font-bold text-foreground">
-                        {p.title}
-                      </h3>
-                      <p className="mt-1 font-semibold text-primary">{formatEGP(p.price_egp)}</p>
-                      {(p.colors ?? []).length > 0 && (
-                        <div className="mt-2 flex flex-wrap items-center gap-1">
-                          {(p.colors ?? []).map((c) => (
-                            <span
-                              key={c}
-                              title={c}
-                              className="h-3 w-3 rounded-full border border-border"
-                              style={{ backgroundColor: COLOR_SWATCHES[c.toLowerCase()] ?? "#ccc" }}
-                            />
-                          ))}
-                        </div>
-                      )}
-                      {(p.sizes ?? []).length > 0 && (
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          Sizes: {(p.sizes ?? []).join(", ")}
-                        </p>
-                      )}
-                      <SellerBadge
-                        name={getSellerName(p.product_url, p.display_name)}
-                        productUrl={p.product_url}
-                        logoUrl={p.profile_pic_url}
-                        className="mt-3"
-                      />
-                      {productUrl && (
-                        <p className="mt-3 text-sm font-semibold text-primary">View product →</p>
-                      )}
+              </div>
+            )}
+          </section>
+
+          {/* Results */}
+          <section aria-label="Results" className="min-w-0">
+            {isLoading ? (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="animate-pulse rounded-2xl border border-border bg-card">
+                    <div className="aspect-square rounded-t-2xl bg-muted" />
+                    <div className="space-y-2 p-4">
+                      <div className="h-4 w-3/4 rounded bg-muted" />
+                      <div className="h-3 w-1/2 rounded bg-muted" />
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-          {!isLoading && !error && pageCount > 1 && (
-            <div className="mt-8 flex flex-col items-center gap-4">
-              <p className="text-sm text-muted-foreground">
-                Showing {(page - 1) * PAGE_SIZE + 1}–
-                {Math.min(page * PAGE_SIZE, productPage.totalCount)} of {productPage.totalCount}{" "}
-                shoes
-              </p>
-              <Pagination className="max-w-full">
-                <PaginationContent className="flex-wrap justify-center gap-0.5 sm:gap-1">
-                  <PaginationItem>
-                    <PaginationPrevious
-                      href="#"
-                      aria-disabled={page === 1}
-                      className={`h-9 w-9 px-0 sm:h-10 sm:w-auto sm:px-2.5 [&>span]:hidden sm:[&>span]:inline ${
-                        page === 1 ? "pointer-events-none opacity-50" : ""
+                ))}
+              </div>
+            ) : error ? (
+              <div className="rounded-2xl border border-destructive/30 bg-card py-12 text-center">
+                <p className="font-display text-xl font-bold text-foreground">
+                  Couldn’t load shoes
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Check the Supabase connection and try again.
+                </p>
+              </div>
+            ) : productPage.totalCount === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border bg-card py-20 text-center">
+                <p className="font-display text-xl font-bold text-foreground">No shoes match</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try widening your price range or removing a filter.
+                </p>
+                {hasFilters && (
+                  <button
+                    onClick={clearAll}
+                    className="mt-4 min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {products.map((p, index) => {
+                  const productUrl = getProductUrl(p.product_url);
+                  return (
+                    <div
+                      key={p.id}
+                      className={`group relative overflow-hidden rounded-3xl bg-card p-2 transition-shadow hover:shadow-lg sm:p-3 ${
+                        productUrl ? "cursor-pointer" : "cursor-default"
                       }`}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        setPage((current) => Math.max(1, current - 1));
-                      }}
-                    />
-                  </PaginationItem>
-                  {paginationItems.map((item, index) =>
-                    item === "ellipsis" ? (
-                      <PaginationItem key={`ellipsis-${index}`}>
-                        <PaginationEllipsis className="h-9 w-7 sm:w-9" />
-                      </PaginationItem>
-                    ) : (
-                      <PaginationItem key={item}>
-                        <PaginationLink
-                          href="#"
-                          isActive={item === page}
-                          aria-label={`Go to page ${item}`}
-                          onClick={(event) => {
-                            event.preventDefault();
-                            setPage(item);
-                          }}
-                        >
-                          {item}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ),
-                  )}
-                  <PaginationItem>
-                    <PaginationNext
-                      href="#"
-                      aria-disabled={page === pageCount}
-                      className={`h-9 w-9 px-0 sm:h-10 sm:w-auto sm:px-2.5 [&>span]:hidden sm:[&>span]:inline ${
-                        page === pageCount ? "pointer-events-none opacity-50" : ""
-                      }`}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        setPage((current) => Math.min(pageCount, current + 1));
-                      }}
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            </div>
-          )}
-        </section>
+                    >
+                      {productUrl && (
+                        <a
+                          href={productUrl ?? undefined}
+                          aria-label={`View ${p.title}${productUrl ? " product page" : ""}`}
+                          className="absolute inset-0 z-[1] rounded-2xl"
+                        />
+                      )}
+                      <div className="aspect-square overflow-hidden rounded-2xl bg-white">
+                        <ProductImage
+                          src={p.image_url}
+                          title={p.title}
+                          loading={index < 4 ? "eager" : "lazy"}
+                        />
+                      </div>
+                      <div className="px-1.5 pb-2 pt-3 sm:px-2">
+                        <h3 className="mt-0.5 line-clamp-1 font-semibold text-foreground">
+                          {p.title}
+                        </h3>
+                        <p className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl">
+                          {formatEGP(p.price_egp)}
+                        </p>
+                        {(p.colors ?? []).length > 0 && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1">
+                            {(p.colors ?? []).map((c) => (
+                              <span
+                                key={c}
+                                title={c}
+                                className="h-3 w-3 rounded-full border border-border"
+                                style={{
+                                  backgroundColor: COLOR_SWATCHES[c.toLowerCase()] ?? "#ccc",
+                                }}
+                              />
+                            ))}
+                          </div>
+                        )}
+                        {(p.sizes ?? []).length > 0 && (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Sizes: {(p.sizes ?? []).join(", ")}
+                          </p>
+                        )}
+                        <SellerBadge
+                          name={getSellerName(p.product_url, p.display_name)}
+                          productUrl={p.product_url}
+                          logoUrl={p.profile_pic_url}
+                          className="mt-3 border-t border-border pt-3"
+                        />
+                        {productUrl && (
+                          <p className="mt-3 text-sm font-semibold text-foreground underline underline-offset-4">
+                            View product →
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {!isLoading && !error && pageCount > 1 && (
+              <div className="mt-8 flex flex-col items-center gap-4">
+                <p className="text-sm text-muted-foreground">
+                  Showing {(page - 1) * PAGE_SIZE + 1}–
+                  {Math.min(page * PAGE_SIZE, productPage.totalCount)} of {productPage.totalCount}{" "}
+                  shoes
+                </p>
+                <Pagination className="max-w-full">
+                  <PaginationContent className="flex-wrap justify-center gap-0.5 sm:gap-1">
+                    <PaginationItem>
+                      <PaginationPrevious
+                        href="#"
+                        aria-disabled={page === 1}
+                        className={`h-9 w-9 px-0 sm:h-10 sm:w-auto sm:px-2.5 [&>span]:hidden sm:[&>span]:inline ${
+                          page === 1 ? "pointer-events-none opacity-50" : ""
+                        }`}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          setPage((current) => Math.max(1, current - 1));
+                        }}
+                      />
+                    </PaginationItem>
+                    {paginationItems.map((item, index) =>
+                      item === "ellipsis" ? (
+                        <PaginationItem key={`ellipsis-${index}`}>
+                          <PaginationEllipsis className="h-9 w-7 sm:w-9" />
+                        </PaginationItem>
+                      ) : (
+                        <PaginationItem key={item}>
+                          <PaginationLink
+                            href="#"
+                            isActive={item === page}
+                            aria-label={`Go to page ${item}`}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              setPage(item);
+                            }}
+                          >
+                            {item}
+                          </PaginationLink>
+                        </PaginationItem>
+                      ),
+                    )}
+                    <PaginationItem>
+                      <PaginationNext
+                        href="#"
+                        aria-disabled={page === pageCount}
+                        className={`h-9 w-9 px-0 sm:h-10 sm:w-auto sm:px-2.5 [&>span]:hidden sm:[&>span]:inline ${
+                          page === pageCount ? "pointer-events-none opacity-50" : ""
+                        }`}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          setPage((current) => Math.min(pageCount, current + 1));
+                        }}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
+          </section>
+        </div>
       </main>
 
-      <footer className="mt-12 border-t border-border bg-card">
-        <div className="mx-auto max-w-6xl px-4 py-6 text-center text-sm text-muted-foreground">
-          waggado — find your perfect fit, Egypt 🇪🇬 ·{" "}
-          <Link to="/sellers" className="font-semibold text-primary hover:underline">
-            All shoe stores
-          </Link>
+      <footer className="on-dark">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 py-10 text-center text-sm text-muted-foreground sm:flex-row sm:text-left">
+          <div>
+            <Logo className="text-[1.75rem] text-foreground" />
+            <p className="mt-1">
+              Find your perfect fit, Egypt 🇪🇬 ·{" "}
+              <Link to="/sellers" className="font-semibold text-primary hover:underline">
+                All shoe stores
+              </Link>
+            </p>
+          </div>
+          <p lang="ar" dir="rtl" className="text-lg font-semibold text-foreground">
+            سيب السكرول علينا
+          </p>
         </div>
       </footer>
     </div>

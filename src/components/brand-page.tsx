@@ -153,7 +153,7 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
         return (
           <article
             key={product.key}
-            className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
+            className="group overflow-hidden rounded-3xl bg-card p-2 transition-shadow hover:shadow-lg sm:p-3"
           >
             <a
               href={productUrl ?? undefined}
@@ -162,7 +162,7 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
               aria-label={`View ${product.title} at ${storeName}`}
               className={productUrl ? "cursor-pointer" : "cursor-default"}
             >
-              <div className="aspect-square overflow-hidden bg-muted">
+              <div className="aspect-square overflow-hidden rounded-2xl bg-white">
                 <ProductImage
                   src={product.cheapestOffer.imageUrl}
                   title={product.title}
@@ -170,17 +170,17 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
                 />
               </div>
             </a>
-            <div className="p-4">
+            <div className="px-1.5 pb-2 pt-4 sm:px-2">
               <SellerBadge
                 name={storeName}
                 productUrl={product.cheapestOffer.productUrl}
                 logoUrl={product.cheapestOffer.profilePicUrl}
                 className="mb-3"
               />
-              <h3 className="line-clamp-2 min-h-12 font-display font-bold text-foreground">
+              <h3 className="line-clamp-2 min-h-12 font-semibold text-foreground">
                 {product.title}
               </h3>
-              <p className="mt-1 font-semibold text-primary">
+              <p className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl">
                 {product.minPrice === product.maxPrice
                   ? formatEGP(product.minPrice)
                   : `${formatEGP(product.minPrice)}–${formatEGP(product.maxPrice)}`}
@@ -200,7 +200,7 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
                   href={productUrl}
                   target="_blank"
                   rel="nofollow noopener noreferrer"
-                  className="mt-3 block text-sm font-semibold text-primary"
+                  className="mt-3 block text-sm font-semibold text-foreground underline underline-offset-4"
                 >
                   View at {storeName} →
                 </a>
@@ -237,192 +237,196 @@ export function BrandPage({ brand, data }: { brand: BrandConfig; data: BrandLoad
         }
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-primary">
-            waggado
-          </Link>{" "}
-          / <span className="text-foreground">{label} shoes</span>
-        </nav>
+      <main>
+        <div className="on-dark">
+          <div className="mx-auto max-w-7xl px-4 pb-12 pt-6">
+            <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+              <Link to="/" className="hover:text-primary">
+                waggado
+              </Link>{" "}
+              / <span className="text-foreground">{label} shoes</span>
+            </nav>
 
-        <section className="mt-4">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            {label} shoes in Egypt
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-            {label} shoes in Egypt: compare prices
-          </h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            {isAvailable
-              ? `Compare ${formatCount(totalListings)} ${label} listings from ${formatNumber(sellerCount)} independent stores in Egypt. Most are priced between ${p10} and ${p90}, with a typical price of ${typicalPrice}. Pick your size, compare prices in EGP, and buy directly from the store.`
-              : `${label} pricing data is temporarily unavailable.`}
-          </p>
-          <p className="mt-2 max-w-3xl text-xs text-muted-foreground">{disclaimer(brand)}</p>
-        </section>
+            <section className="mt-6">
+              <p className="font-semibold text-primary">{label} shoes in Egypt</p>
+              <h1 className="mt-2 font-display text-4xl font-bold leading-[1.1] text-foreground sm:text-6xl">
+                {label} shoes in Egypt: compare prices
+              </h1>
+              <p className="mt-5 max-w-3xl text-lg text-foreground">
+                {isAvailable
+                  ? `Compare ${formatCount(totalListings)} ${label} listings from ${formatNumber(sellerCount)} independent stores in Egypt. Most are priced between ${p10} and ${p90}, with a typical price of ${typicalPrice}. Pick your size, compare prices in EGP, and buy directly from the store.`
+                  : `${label} pricing data is temporarily unavailable.`}
+              </p>
+              <p className="mt-2 max-w-3xl text-xs text-muted-foreground">{disclaimer(brand)}</p>
+            </section>
+          </div>
+        </div>
 
-        {models.length > 0 && (
-          <nav aria-label={`Shop ${label} by model`} className="mt-7">
-            <h2 className="mb-3 font-display text-xl font-bold text-foreground">Shop by model</h2>
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-10">
+          {models.length > 0 && (
+            <nav aria-label={`Shop ${label} by model`} className="mt-7">
+              <h2 className="mb-3 font-display text-xl font-bold text-foreground">Shop by model</h2>
+              <div className="flex flex-wrap gap-2">
+                {models.map(({ name, term, listings }) => (
+                  <Link
+                    key={name}
+                    to="/search"
+                    search={{ q: `${brand.searchTerm} ${term}` }}
+                    className="rounded-xl border-[1.5px] border-foreground px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                  >
+                    {name} <span className="font-normal">({formatNumber(listings)})</span>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          )}
+
+          <section className="mt-10">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="font-display text-3xl font-bold text-foreground">
+                  Featured {label} shoes
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Sold by independent online stores in Egypt. The cheapest store is shown first.
+                </p>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Showing {formatNumber(products.length)} of {formatCount(totalListings)} listings
+              </p>
+            </div>
+
+            {!isAvailable || products.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
+                {label} shoes are temporarily unavailable. Please try again later.
+              </p>
+            ) : (
+              <ProductGrid products={products} />
+            )}
+          </section>
+
+          {models.length > 0 && (
+            <section className="mt-12">
+              <h2 className="mb-4 font-display text-3xl font-bold text-foreground">
+                {label} price guide in Egypt
+              </h2>
+              <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+                <table className="w-full min-w-[32rem] text-left text-sm">
+                  <thead className="bg-muted text-foreground">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 font-semibold">
+                        Model
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-semibold">
+                        Listings
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-semibold">
+                        Typical price
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {models.map((model) => (
+                      <tr key={model.name} className="border-t border-border">
+                        <th scope="row" className="px-4 py-3 font-medium text-foreground">
+                          {label} {model.name}
+                        </th>
+                        <td className="px-4 py-3 text-muted-foreground">
+                          {formatNumber(model.listings)}
+                        </td>
+                        <td className="px-4 py-3 text-muted-foreground">
+                          {model.medianPrice === null ? "—" : formatEGP(model.medianPrice)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Typical price is the median listed price across stores, updated hourly from live
+                listings.
+              </p>
+            </section>
+          )}
+
+          <section className="mt-12">
+            <h2 className="mb-4 font-display text-3xl font-bold text-foreground">
+              Questions about {label} shoes in Egypt
+            </h2>
+            <div className="space-y-5">
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  How much do {label} shoes cost in Egypt?
+                </h3>
+                <p className="mt-1 text-muted-foreground">
+                  Most listings are between {p10} and {p90}, with a typical price of {typicalPrice}.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Which {label} models are listed most?
+                </h3>
+                <p className="mt-1 text-muted-foreground">
+                  {topModels.length > 0
+                    ? topModels
+                        .map((model) => `${model.name} (${formatNumber(model.listings)})`)
+                        .join(", ") + "."
+                    : "Model listing data is temporarily unavailable."}
+                </p>
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Where can I buy {label} shoes in Egypt?
+                </h3>
+                <p className="mt-1 text-muted-foreground">
+                  waggado lists {label} shoes from {formatNumber(sellerCount)} independent online
+                  stores in Egypt. Each listing shows the store’s name and logo and links to the
+                  store, where you order directly.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Are these shoes authentic?
+                </h3>
+                <p className="mt-1 text-muted-foreground">
+                  waggado doesn’t verify authenticity. Ask the seller about the shoes’ origin and
+                  return policy before buying.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-sand p-6">
+            <p className="font-medium text-foreground">
+              Looking for a specific size, color, or price? Filter all {label} listings.
+            </p>
+            <Link
+              to="/search"
+              search={{ q: brand.searchTerm }}
+              className="inline-flex items-center gap-2 min-h-12 rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              Filter {label} shoes
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </section>
+
+          <nav aria-label="Other brands" className="mt-10">
+            <h2 className="mb-3 font-display text-xl font-bold text-foreground">
+              Compare other brands
+            </h2>
             <div className="flex flex-wrap gap-2">
-              {models.map(({ name, term, listings }) => (
+              {otherBrands.map((other) => (
                 <Link
-                  key={name}
-                  to="/search"
-                  search={{ q: `${brand.searchTerm} ${term}` }}
-                  className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                  key={other.slug}
+                  to={other.path}
+                  className="rounded-xl border-[1.5px] border-foreground px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
                 >
-                  {name} <span className="text-muted-foreground">({formatNumber(listings)})</span>
+                  {brandLabel(other)} shoes
                 </Link>
               ))}
             </div>
           </nav>
-        )}
-
-        <section className="mt-10">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-                Featured {label} shoes
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Sold by independent online stores in Egypt. The cheapest store is shown first.
-              </p>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Showing {formatNumber(products.length)} of {formatCount(totalListings)} listings
-            </p>
-          </div>
-
-          {!isAvailable || products.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
-              {label} shoes are temporarily unavailable. Please try again later.
-            </p>
-          ) : (
-            <ProductGrid products={products} />
-          )}
-        </section>
-
-        {models.length > 0 && (
-          <section className="mt-12">
-            <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
-              {label} price guide in Egypt
-            </h2>
-            <div className="overflow-x-auto rounded-2xl border border-border">
-              <table className="w-full min-w-[32rem] text-left text-sm">
-                <thead className="bg-muted text-foreground">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">
-                      Model
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-semibold">
-                      Listings
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-semibold">
-                      Typical price
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {models.map((model) => (
-                    <tr key={model.name} className="border-t border-border">
-                      <th scope="row" className="px-4 py-3 font-medium text-foreground">
-                        {label} {model.name}
-                      </th>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {formatNumber(model.listings)}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {model.medianPrice === null ? "—" : formatEGP(model.medianPrice)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Typical price is the median listed price across stores, updated hourly from live
-              listings.
-            </p>
-          </section>
-        )}
-
-        <section className="mt-12">
-          <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
-            Questions about {label} shoes in Egypt
-          </h2>
-          <div className="space-y-5">
-            <div>
-              <h3 className="font-display text-lg font-bold text-foreground">
-                How much do {label} shoes cost in Egypt?
-              </h3>
-              <p className="mt-1 text-muted-foreground">
-                Most listings are between {p10} and {p90}, with a typical price of {typicalPrice}.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-display text-lg font-bold text-foreground">
-                Which {label} models are listed most?
-              </h3>
-              <p className="mt-1 text-muted-foreground">
-                {topModels.length > 0
-                  ? topModels
-                      .map((model) => `${model.name} (${formatNumber(model.listings)})`)
-                      .join(", ") + "."
-                  : "Model listing data is temporarily unavailable."}
-              </p>
-            </div>
-            <div>
-              <h3 className="font-display text-lg font-bold text-foreground">
-                Where can I buy {label} shoes in Egypt?
-              </h3>
-              <p className="mt-1 text-muted-foreground">
-                waggado lists {label} shoes from {formatNumber(sellerCount)} independent online
-                stores in Egypt. Each listing shows the store’s name and logo and links to the
-                store, where you order directly.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-display text-lg font-bold text-foreground">
-                Are these shoes authentic?
-              </h3>
-              <p className="mt-1 text-muted-foreground">
-                waggado doesn’t verify authenticity. Ask the seller about the shoes’ origin and
-                return policy before buying.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">
-            Looking for a specific size, color, or price? Filter all {label} listings.
-          </p>
-          <Link
-            to="/search"
-            search={{ q: brand.searchTerm }}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Filter {label} shoes
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </section>
-
-        <nav aria-label="Other brands" className="mt-10">
-          <h2 className="mb-3 font-display text-xl font-bold text-foreground">
-            Compare other brands
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {otherBrands.map((other) => (
-              <Link
-                key={other.slug}
-                to={other.path}
-                className="rounded-full border border-primary/30 bg-accent px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                {brandLabel(other)} shoes
-              </Link>
-            ))}
-          </div>
-        </nav>
+        </div>
       </main>
 
       <SiteFooter />
