@@ -74,7 +74,7 @@ function TrendingProductImage({ src, title }: { src: string | null; title: strin
   );
 }
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/shoes/")({
   loader: async () => {
     const [trending, stats] = await Promise.all([
       getTrending().catch((error) => {
@@ -105,10 +105,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "canonical", href: "https://waggado.app/" },
-      { rel: "alternate", hreflang: "ar-EG", href: "https://waggado.app/ar" },
-      { rel: "alternate", hreflang: "en", href: "https://waggado.app/" },
-      { rel: "alternate", hreflang: "x-default", href: "https://waggado.app/" },
+      { rel: "canonical", href: "https://waggado.app/shoes" },
+      { rel: "alternate", hreflang: "ar-EG", href: "https://waggado.app/shoes/ar" },
+      { rel: "alternate", hreflang: "en", href: "https://waggado.app/shoes" },
+      { rel: "alternate", hreflang: "x-default", href: "https://waggado.app/shoes" },
     ],
   }),
   staticData: { sitemap: true },
@@ -137,7 +137,7 @@ function Landing() {
     <div className="min-h-screen bg-background">
       <SiteHeader
         rightContent={
-          <Link to="/ar" className="text-sm font-semibold text-primary hover:underline">
+          <Link to="/shoes/ar" className="text-sm font-semibold text-primary hover:underline">
             العربية
           </Link>
         }
@@ -382,7 +382,7 @@ function Landing() {
               Your perfect pair is already in Egypt. Go find it.
             </h2>
             <Link
-              to="/search"
+              to="/shoes/search"
               className="inline-flex min-h-14 shrink-0 items-center gap-2 rounded-2xl bg-ink px-7 text-lg font-semibold text-cream transition-opacity hover:opacity-90"
             >
               Start searching

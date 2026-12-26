@@ -8,7 +8,7 @@ import { formatCount, formatNumber } from "@/lib/format";
 import { fetchSellers, type Seller } from "@/lib/sellers";
 
 const SITE_URL = "https://waggado.app";
-const PAGE_URL = `${SITE_URL}/sellers`;
+const PAGE_URL = `${SITE_URL}/shoes/sellers`;
 
 const getSellersPageData = createServerFn({ method: "GET" }).handler(() => fetchSellers());
 
@@ -25,7 +25,7 @@ function totals(sellers: Seller[]) {
   };
 }
 
-export const Route = createFileRoute("/sellers")({
+export const Route = createFileRoute("/shoes/sellers")({
   loader: () => getSellersPageData(),
   head: ({ loaderData }) => {
     const sellers = loaderData ?? [];
@@ -67,7 +67,7 @@ export const Route = createFileRoute("/sellers")({
         {
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "waggado", item: SITE_URL },
+            { "@type": "ListItem", position: 1, name: "waggado", item: `${SITE_URL}/shoes` },
             { "@type": "ListItem", position: 2, name: "Shoe stores", item: PAGE_URL },
           ],
         },
@@ -116,7 +116,7 @@ function SellersPage() {
         <div className="on-dark">
           <div className="mx-auto max-w-7xl px-4 pb-12 pt-6">
             <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-              <Link to="/" className="hover:text-primary">
+              <Link to="/shoes" className="hover:text-primary">
                 waggado
               </Link>{" "}
               / <span className="text-foreground">Shoe stores</span>

@@ -4,16 +4,16 @@ import { BrandPage, buildBrandHead } from "@/components/brand-page";
 import { loadBrandData } from "@/lib/brand-data";
 import { getBrand } from "@/lib/brands";
 
-const brand = getBrand("adidas")!;
-const getAdidasData = createServerFn({ method: "GET" }).handler(() => loadBrandData("adidas"));
+const brand = getBrand("puma")!;
+const getPumaData = createServerFn({ method: "GET" }).handler(() => loadBrandData("puma"));
 
-export const Route = createFileRoute("/adidas")({
-  loader: () => getAdidasData(),
+export const Route = createFileRoute("/shoes/puma")({
+  loader: () => getPumaData(),
   head: ({ loaderData }) => buildBrandHead(brand, loaderData),
   staticData: { sitemap: true },
-  component: AdidasPage,
+  component: PumaPage,
 });
 
-function AdidasPage() {
+function PumaPage() {
   return <BrandPage brand={brand} data={Route.useLoaderData()} />;
 }

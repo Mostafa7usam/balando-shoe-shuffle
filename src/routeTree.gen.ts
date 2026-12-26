@@ -9,354 +9,263 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdidasRouteImport } from './routes/adidas'
-import { Route as AsicsRouteImport } from './routes/asics'
-import { Route as BootsRouteImport } from './routes/boots'
-import { Route as ClogsRouteImport } from './routes/clogs'
-import { Route as NewBalanceRouteImport } from './routes/new-balance'
-import { Route as NikeRouteImport } from './routes/nike'
-import { Route as OnRunningRouteImport } from './routes/on-running'
-import { Route as PumaRouteImport } from './routes/puma'
-import { Route as RunningShoesRouteImport } from './routes/running-shoes'
-import { Route as SandalsRouteImport } from './routes/sandals'
-import { Route as SearchRouteImport } from './routes/search'
-import { Route as SellersRouteImport } from './routes/sellers'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SkechersRouteImport } from './routes/skechers'
-import { Route as SlippersRouteImport } from './routes/slippers'
-import { Route as SneakersRouteImport } from './routes/sneakers'
-import { Route as ArIndexRouteImport } from './routes/ar.index'
+import { Route as ShoesIndexRouteImport } from './routes/shoes.index'
+import { Route as ShoesAdidasRouteImport } from './routes/shoes.adidas'
+import { Route as ShoesAsicsRouteImport } from './routes/shoes.asics'
+import { Route as ShoesBootsRouteImport } from './routes/shoes.boots'
+import { Route as ShoesClogsRouteImport } from './routes/shoes.clogs'
+import { Route as ShoesNewBalanceRouteImport } from './routes/shoes.new-balance'
+import { Route as ShoesNikeRouteImport } from './routes/shoes.nike'
+import { Route as ShoesOnRunningRouteImport } from './routes/shoes.on-running'
+import { Route as ShoesPumaRouteImport } from './routes/shoes.puma'
+import { Route as ShoesRunningShoesRouteImport } from './routes/shoes.running-shoes'
+import { Route as ShoesSandalsRouteImport } from './routes/shoes.sandals'
+import { Route as ShoesSearchRouteImport } from './routes/shoes.search'
+import { Route as ShoesSellersRouteImport } from './routes/shoes.sellers'
+import { Route as ShoesSkechersRouteImport } from './routes/shoes.skechers'
+import { Route as ShoesSlippersRouteImport } from './routes/shoes.slippers'
+import { Route as ShoesSneakersRouteImport } from './routes/shoes.sneakers'
+import { Route as ShoesArIndexRouteImport } from './routes/shoes.ar.index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdidasRoute = AdidasRouteImport.update({
-  id: '/adidas',
-  path: '/adidas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AsicsRoute = AsicsRouteImport.update({
-  id: '/asics',
-  path: '/asics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BootsRoute = BootsRouteImport.update({
-  id: '/boots',
-  path: '/boots',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClogsRoute = ClogsRouteImport.update({
-  id: '/clogs',
-  path: '/clogs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NewBalanceRoute = NewBalanceRouteImport.update({
-  id: '/new-balance',
-  path: '/new-balance',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NikeRoute = NikeRouteImport.update({
-  id: '/nike',
-  path: '/nike',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnRunningRoute = OnRunningRouteImport.update({
-  id: '/on-running',
-  path: '/on-running',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PumaRoute = PumaRouteImport.update({
-  id: '/puma',
-  path: '/puma',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RunningShoesRoute = RunningShoesRouteImport.update({
-  id: '/running-shoes',
-  path: '/running-shoes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SandalsRoute = SandalsRouteImport.update({
-  id: '/sandals',
-  path: '/sandals',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SearchRoute = SearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SellersRoute = SellersRouteImport.update({
-  id: '/sellers',
-  path: '/sellers',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SkechersRoute = SkechersRouteImport.update({
-  id: '/skechers',
-  path: '/skechers',
+const ShoesIndexRoute = ShoesIndexRouteImport.update({
+  id: '/shoes/',
+  path: '/shoes/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SlippersRoute = SlippersRouteImport.update({
-  id: '/slippers',
-  path: '/slippers',
+const ShoesAdidasRoute = ShoesAdidasRouteImport.update({
+  id: '/shoes/adidas',
+  path: '/shoes/adidas',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SneakersRoute = SneakersRouteImport.update({
-  id: '/sneakers',
-  path: '/sneakers',
+const ShoesAsicsRoute = ShoesAsicsRouteImport.update({
+  id: '/shoes/asics',
+  path: '/shoes/asics',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArIndexRoute = ArIndexRouteImport.update({
-  id: '/ar/',
-  path: '/ar/',
+const ShoesBootsRoute = ShoesBootsRouteImport.update({
+  id: '/shoes/boots',
+  path: '/shoes/boots',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesClogsRoute = ShoesClogsRouteImport.update({
+  id: '/shoes/clogs',
+  path: '/shoes/clogs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesNewBalanceRoute = ShoesNewBalanceRouteImport.update({
+  id: '/shoes/new-balance',
+  path: '/shoes/new-balance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesNikeRoute = ShoesNikeRouteImport.update({
+  id: '/shoes/nike',
+  path: '/shoes/nike',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesOnRunningRoute = ShoesOnRunningRouteImport.update({
+  id: '/shoes/on-running',
+  path: '/shoes/on-running',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesPumaRoute = ShoesPumaRouteImport.update({
+  id: '/shoes/puma',
+  path: '/shoes/puma',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesRunningShoesRoute = ShoesRunningShoesRouteImport.update({
+  id: '/shoes/running-shoes',
+  path: '/shoes/running-shoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesSandalsRoute = ShoesSandalsRouteImport.update({
+  id: '/shoes/sandals',
+  path: '/shoes/sandals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesSearchRoute = ShoesSearchRouteImport.update({
+  id: '/shoes/search',
+  path: '/shoes/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesSellersRoute = ShoesSellersRouteImport.update({
+  id: '/shoes/sellers',
+  path: '/shoes/sellers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesSkechersRoute = ShoesSkechersRouteImport.update({
+  id: '/shoes/skechers',
+  path: '/shoes/skechers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesSlippersRoute = ShoesSlippersRouteImport.update({
+  id: '/shoes/slippers',
+  path: '/shoes/slippers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesSneakersRoute = ShoesSneakersRouteImport.update({
+  id: '/shoes/sneakers',
+  path: '/shoes/sneakers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoesArIndexRoute = ShoesArIndexRouteImport.update({
+  id: '/shoes/ar/',
+  path: '/shoes/ar/',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/adidas': typeof AdidasRoute
-  '/asics': typeof AsicsRoute
-  '/boots': typeof BootsRoute
-  '/clogs': typeof ClogsRoute
-  '/new-balance': typeof NewBalanceRoute
-  '/nike': typeof NikeRoute
-  '/on-running': typeof OnRunningRoute
-  '/puma': typeof PumaRoute
-  '/running-shoes': typeof RunningShoesRoute
-  '/sandals': typeof SandalsRoute
-  '/search': typeof SearchRoute
-  '/sellers': typeof SellersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/skechers': typeof SkechersRoute
-  '/slippers': typeof SlippersRoute
-  '/sneakers': typeof SneakersRoute
-  '/ar/': typeof ArIndexRoute
+  '/shoes/adidas': typeof ShoesAdidasRoute
+  '/shoes/asics': typeof ShoesAsicsRoute
+  '/shoes/boots': typeof ShoesBootsRoute
+  '/shoes/clogs': typeof ShoesClogsRoute
+  '/shoes/new-balance': typeof ShoesNewBalanceRoute
+  '/shoes/nike': typeof ShoesNikeRoute
+  '/shoes/on-running': typeof ShoesOnRunningRoute
+  '/shoes/puma': typeof ShoesPumaRoute
+  '/shoes/running-shoes': typeof ShoesRunningShoesRoute
+  '/shoes/sandals': typeof ShoesSandalsRoute
+  '/shoes/search': typeof ShoesSearchRoute
+  '/shoes/sellers': typeof ShoesSellersRoute
+  '/shoes/skechers': typeof ShoesSkechersRoute
+  '/shoes/slippers': typeof ShoesSlippersRoute
+  '/shoes/sneakers': typeof ShoesSneakersRoute
+  '/shoes/': typeof ShoesIndexRoute
+  '/shoes/ar/': typeof ShoesArIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/adidas': typeof AdidasRoute
-  '/asics': typeof AsicsRoute
-  '/boots': typeof BootsRoute
-  '/clogs': typeof ClogsRoute
-  '/new-balance': typeof NewBalanceRoute
-  '/nike': typeof NikeRoute
-  '/on-running': typeof OnRunningRoute
-  '/puma': typeof PumaRoute
-  '/running-shoes': typeof RunningShoesRoute
-  '/sandals': typeof SandalsRoute
-  '/search': typeof SearchRoute
-  '/sellers': typeof SellersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/skechers': typeof SkechersRoute
-  '/slippers': typeof SlippersRoute
-  '/sneakers': typeof SneakersRoute
-  '/ar': typeof ArIndexRoute
+  '/shoes/adidas': typeof ShoesAdidasRoute
+  '/shoes/asics': typeof ShoesAsicsRoute
+  '/shoes/boots': typeof ShoesBootsRoute
+  '/shoes/clogs': typeof ShoesClogsRoute
+  '/shoes/new-balance': typeof ShoesNewBalanceRoute
+  '/shoes/nike': typeof ShoesNikeRoute
+  '/shoes/on-running': typeof ShoesOnRunningRoute
+  '/shoes/puma': typeof ShoesPumaRoute
+  '/shoes/running-shoes': typeof ShoesRunningShoesRoute
+  '/shoes/sandals': typeof ShoesSandalsRoute
+  '/shoes/search': typeof ShoesSearchRoute
+  '/shoes/sellers': typeof ShoesSellersRoute
+  '/shoes/skechers': typeof ShoesSkechersRoute
+  '/shoes/slippers': typeof ShoesSlippersRoute
+  '/shoes/sneakers': typeof ShoesSneakersRoute
+  '/shoes': typeof ShoesIndexRoute
+  '/shoes/ar': typeof ShoesArIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/adidas': typeof AdidasRoute
-  '/asics': typeof AsicsRoute
-  '/boots': typeof BootsRoute
-  '/clogs': typeof ClogsRoute
-  '/new-balance': typeof NewBalanceRoute
-  '/nike': typeof NikeRoute
-  '/on-running': typeof OnRunningRoute
-  '/puma': typeof PumaRoute
-  '/running-shoes': typeof RunningShoesRoute
-  '/sandals': typeof SandalsRoute
-  '/search': typeof SearchRoute
-  '/sellers': typeof SellersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/skechers': typeof SkechersRoute
-  '/slippers': typeof SlippersRoute
-  '/sneakers': typeof SneakersRoute
-  '/ar/': typeof ArIndexRoute
+  '/shoes/adidas': typeof ShoesAdidasRoute
+  '/shoes/asics': typeof ShoesAsicsRoute
+  '/shoes/boots': typeof ShoesBootsRoute
+  '/shoes/clogs': typeof ShoesClogsRoute
+  '/shoes/new-balance': typeof ShoesNewBalanceRoute
+  '/shoes/nike': typeof ShoesNikeRoute
+  '/shoes/on-running': typeof ShoesOnRunningRoute
+  '/shoes/puma': typeof ShoesPumaRoute
+  '/shoes/running-shoes': typeof ShoesRunningShoesRoute
+  '/shoes/sandals': typeof ShoesSandalsRoute
+  '/shoes/search': typeof ShoesSearchRoute
+  '/shoes/sellers': typeof ShoesSellersRoute
+  '/shoes/skechers': typeof ShoesSkechersRoute
+  '/shoes/slippers': typeof ShoesSlippersRoute
+  '/shoes/sneakers': typeof ShoesSneakersRoute
+  '/shoes/': typeof ShoesIndexRoute
+  '/shoes/ar/': typeof ShoesArIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/adidas'
-    | '/asics'
-    | '/boots'
-    | '/clogs'
-    | '/new-balance'
-    | '/nike'
-    | '/on-running'
-    | '/puma'
-    | '/running-shoes'
-    | '/sandals'
-    | '/search'
-    | '/sellers'
     | '/sitemap.xml'
-    | '/skechers'
-    | '/slippers'
-    | '/sneakers'
-    | '/ar/'
+    | '/shoes/adidas'
+    | '/shoes/asics'
+    | '/shoes/boots'
+    | '/shoes/clogs'
+    | '/shoes/new-balance'
+    | '/shoes/nike'
+    | '/shoes/on-running'
+    | '/shoes/puma'
+    | '/shoes/running-shoes'
+    | '/shoes/sandals'
+    | '/shoes/search'
+    | '/shoes/sellers'
+    | '/shoes/skechers'
+    | '/shoes/slippers'
+    | '/shoes/sneakers'
+    | '/shoes/'
+    | '/shoes/ar/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/adidas'
-    | '/asics'
-    | '/boots'
-    | '/clogs'
-    | '/new-balance'
-    | '/nike'
-    | '/on-running'
-    | '/puma'
-    | '/running-shoes'
-    | '/sandals'
-    | '/search'
-    | '/sellers'
     | '/sitemap.xml'
-    | '/skechers'
-    | '/slippers'
-    | '/sneakers'
-    | '/ar'
+    | '/shoes/adidas'
+    | '/shoes/asics'
+    | '/shoes/boots'
+    | '/shoes/clogs'
+    | '/shoes/new-balance'
+    | '/shoes/nike'
+    | '/shoes/on-running'
+    | '/shoes/puma'
+    | '/shoes/running-shoes'
+    | '/shoes/sandals'
+    | '/shoes/search'
+    | '/shoes/sellers'
+    | '/shoes/skechers'
+    | '/shoes/slippers'
+    | '/shoes/sneakers'
+    | '/shoes'
+    | '/shoes/ar'
   id:
     | '__root__'
-    | '/'
-    | '/adidas'
-    | '/asics'
-    | '/boots'
-    | '/clogs'
-    | '/new-balance'
-    | '/nike'
-    | '/on-running'
-    | '/puma'
-    | '/running-shoes'
-    | '/sandals'
-    | '/search'
-    | '/sellers'
     | '/sitemap.xml'
-    | '/skechers'
-    | '/slippers'
-    | '/sneakers'
-    | '/ar/'
+    | '/shoes/adidas'
+    | '/shoes/asics'
+    | '/shoes/boots'
+    | '/shoes/clogs'
+    | '/shoes/new-balance'
+    | '/shoes/nike'
+    | '/shoes/on-running'
+    | '/shoes/puma'
+    | '/shoes/running-shoes'
+    | '/shoes/sandals'
+    | '/shoes/search'
+    | '/shoes/sellers'
+    | '/shoes/skechers'
+    | '/shoes/slippers'
+    | '/shoes/sneakers'
+    | '/shoes/'
+    | '/shoes/ar/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AdidasRoute: typeof AdidasRoute
-  AsicsRoute: typeof AsicsRoute
-  BootsRoute: typeof BootsRoute
-  ClogsRoute: typeof ClogsRoute
-  NewBalanceRoute: typeof NewBalanceRoute
-  NikeRoute: typeof NikeRoute
-  OnRunningRoute: typeof OnRunningRoute
-  PumaRoute: typeof PumaRoute
-  RunningShoesRoute: typeof RunningShoesRoute
-  SandalsRoute: typeof SandalsRoute
-  SearchRoute: typeof SearchRoute
-  SellersRoute: typeof SellersRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SkechersRoute: typeof SkechersRoute
-  SlippersRoute: typeof SlippersRoute
-  SneakersRoute: typeof SneakersRoute
-  ArIndexRoute: typeof ArIndexRoute
+  ShoesAdidasRoute: typeof ShoesAdidasRoute
+  ShoesAsicsRoute: typeof ShoesAsicsRoute
+  ShoesBootsRoute: typeof ShoesBootsRoute
+  ShoesClogsRoute: typeof ShoesClogsRoute
+  ShoesNewBalanceRoute: typeof ShoesNewBalanceRoute
+  ShoesNikeRoute: typeof ShoesNikeRoute
+  ShoesOnRunningRoute: typeof ShoesOnRunningRoute
+  ShoesPumaRoute: typeof ShoesPumaRoute
+  ShoesRunningShoesRoute: typeof ShoesRunningShoesRoute
+  ShoesSandalsRoute: typeof ShoesSandalsRoute
+  ShoesSearchRoute: typeof ShoesSearchRoute
+  ShoesSellersRoute: typeof ShoesSellersRoute
+  ShoesSkechersRoute: typeof ShoesSkechersRoute
+  ShoesSlippersRoute: typeof ShoesSlippersRoute
+  ShoesSneakersRoute: typeof ShoesSneakersRoute
+  ShoesIndexRoute: typeof ShoesIndexRoute
+  ShoesArIndexRoute: typeof ShoesArIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/adidas': {
-      id: '/adidas'
-      path: '/adidas'
-      fullPath: '/adidas'
-      preLoaderRoute: typeof AdidasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/asics': {
-      id: '/asics'
-      path: '/asics'
-      fullPath: '/asics'
-      preLoaderRoute: typeof AsicsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/boots': {
-      id: '/boots'
-      path: '/boots'
-      fullPath: '/boots'
-      preLoaderRoute: typeof BootsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/clogs': {
-      id: '/clogs'
-      path: '/clogs'
-      fullPath: '/clogs'
-      preLoaderRoute: typeof ClogsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/new-balance': {
-      id: '/new-balance'
-      path: '/new-balance'
-      fullPath: '/new-balance'
-      preLoaderRoute: typeof NewBalanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nike': {
-      id: '/nike'
-      path: '/nike'
-      fullPath: '/nike'
-      preLoaderRoute: typeof NikeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/on-running': {
-      id: '/on-running'
-      path: '/on-running'
-      fullPath: '/on-running'
-      preLoaderRoute: typeof OnRunningRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/puma': {
-      id: '/puma'
-      path: '/puma'
-      fullPath: '/puma'
-      preLoaderRoute: typeof PumaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/running-shoes': {
-      id: '/running-shoes'
-      path: '/running-shoes'
-      fullPath: '/running-shoes'
-      preLoaderRoute: typeof RunningShoesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sandals': {
-      id: '/sandals'
-      path: '/sandals'
-      fullPath: '/sandals'
-      preLoaderRoute: typeof SandalsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/search': {
-      id: '/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sellers': {
-      id: '/sellers'
-      path: '/sellers'
-      fullPath: '/sellers'
-      preLoaderRoute: typeof SellersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -364,56 +273,147 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/skechers': {
-      id: '/skechers'
-      path: '/skechers'
-      fullPath: '/skechers'
-      preLoaderRoute: typeof SkechersRouteImport
+    '/shoes/': {
+      id: '/shoes/'
+      path: '/shoes'
+      fullPath: '/shoes/'
+      preLoaderRoute: typeof ShoesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/slippers': {
-      id: '/slippers'
-      path: '/slippers'
-      fullPath: '/slippers'
-      preLoaderRoute: typeof SlippersRouteImport
+    '/shoes/adidas': {
+      id: '/shoes/adidas'
+      path: '/shoes/adidas'
+      fullPath: '/shoes/adidas'
+      preLoaderRoute: typeof ShoesAdidasRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sneakers': {
-      id: '/sneakers'
-      path: '/sneakers'
-      fullPath: '/sneakers'
-      preLoaderRoute: typeof SneakersRouteImport
+    '/shoes/asics': {
+      id: '/shoes/asics'
+      path: '/shoes/asics'
+      fullPath: '/shoes/asics'
+      preLoaderRoute: typeof ShoesAsicsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ar/': {
-      id: '/ar/'
-      path: '/ar'
-      fullPath: '/ar/'
-      preLoaderRoute: typeof ArIndexRouteImport
+    '/shoes/boots': {
+      id: '/shoes/boots'
+      path: '/shoes/boots'
+      fullPath: '/shoes/boots'
+      preLoaderRoute: typeof ShoesBootsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/clogs': {
+      id: '/shoes/clogs'
+      path: '/shoes/clogs'
+      fullPath: '/shoes/clogs'
+      preLoaderRoute: typeof ShoesClogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/new-balance': {
+      id: '/shoes/new-balance'
+      path: '/shoes/new-balance'
+      fullPath: '/shoes/new-balance'
+      preLoaderRoute: typeof ShoesNewBalanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/nike': {
+      id: '/shoes/nike'
+      path: '/shoes/nike'
+      fullPath: '/shoes/nike'
+      preLoaderRoute: typeof ShoesNikeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/on-running': {
+      id: '/shoes/on-running'
+      path: '/shoes/on-running'
+      fullPath: '/shoes/on-running'
+      preLoaderRoute: typeof ShoesOnRunningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/puma': {
+      id: '/shoes/puma'
+      path: '/shoes/puma'
+      fullPath: '/shoes/puma'
+      preLoaderRoute: typeof ShoesPumaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/running-shoes': {
+      id: '/shoes/running-shoes'
+      path: '/shoes/running-shoes'
+      fullPath: '/shoes/running-shoes'
+      preLoaderRoute: typeof ShoesRunningShoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/sandals': {
+      id: '/shoes/sandals'
+      path: '/shoes/sandals'
+      fullPath: '/shoes/sandals'
+      preLoaderRoute: typeof ShoesSandalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/search': {
+      id: '/shoes/search'
+      path: '/shoes/search'
+      fullPath: '/shoes/search'
+      preLoaderRoute: typeof ShoesSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/sellers': {
+      id: '/shoes/sellers'
+      path: '/shoes/sellers'
+      fullPath: '/shoes/sellers'
+      preLoaderRoute: typeof ShoesSellersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/skechers': {
+      id: '/shoes/skechers'
+      path: '/shoes/skechers'
+      fullPath: '/shoes/skechers'
+      preLoaderRoute: typeof ShoesSkechersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/slippers': {
+      id: '/shoes/slippers'
+      path: '/shoes/slippers'
+      fullPath: '/shoes/slippers'
+      preLoaderRoute: typeof ShoesSlippersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/sneakers': {
+      id: '/shoes/sneakers'
+      path: '/shoes/sneakers'
+      fullPath: '/shoes/sneakers'
+      preLoaderRoute: typeof ShoesSneakersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shoes/ar/': {
+      id: '/shoes/ar/'
+      path: '/shoes/ar'
+      fullPath: '/shoes/ar/'
+      preLoaderRoute: typeof ShoesArIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AdidasRoute: AdidasRoute,
-  AsicsRoute: AsicsRoute,
-  BootsRoute: BootsRoute,
-  ClogsRoute: ClogsRoute,
-  NewBalanceRoute: NewBalanceRoute,
-  NikeRoute: NikeRoute,
-  OnRunningRoute: OnRunningRoute,
-  PumaRoute: PumaRoute,
-  RunningShoesRoute: RunningShoesRoute,
-  SandalsRoute: SandalsRoute,
-  SearchRoute: SearchRoute,
-  SellersRoute: SellersRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  SkechersRoute: SkechersRoute,
-  SlippersRoute: SlippersRoute,
-  SneakersRoute: SneakersRoute,
-  ArIndexRoute: ArIndexRoute,
+  ShoesAdidasRoute: ShoesAdidasRoute,
+  ShoesAsicsRoute: ShoesAsicsRoute,
+  ShoesBootsRoute: ShoesBootsRoute,
+  ShoesClogsRoute: ShoesClogsRoute,
+  ShoesNewBalanceRoute: ShoesNewBalanceRoute,
+  ShoesNikeRoute: ShoesNikeRoute,
+  ShoesOnRunningRoute: ShoesOnRunningRoute,
+  ShoesPumaRoute: ShoesPumaRoute,
+  ShoesRunningShoesRoute: ShoesRunningShoesRoute,
+  ShoesSandalsRoute: ShoesSandalsRoute,
+  ShoesSearchRoute: ShoesSearchRoute,
+  ShoesSellersRoute: ShoesSellersRoute,
+  ShoesSkechersRoute: ShoesSkechersRoute,
+  ShoesSlippersRoute: ShoesSlippersRoute,
+  ShoesSneakersRoute: ShoesSneakersRoute,
+  ShoesIndexRoute: ShoesIndexRoute,
+  ShoesArIndexRoute: ShoesArIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

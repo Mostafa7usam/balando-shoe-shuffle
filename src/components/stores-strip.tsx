@@ -32,7 +32,7 @@ export function StoresStrip({ lang }: { lang: "en" | "ar" }) {
             id="stores-strip-title"
             className="font-display text-3xl font-bold leading-tight text-foreground sm:text-5xl"
           >
-            <Link to="/sellers" className="hover:underline">
+            <Link to="/shoes/sellers" className="hover:underline">
               {title}
             </Link>
           </h2>
@@ -71,7 +71,7 @@ export function StoresStrip({ lang }: { lang: "en" | "ar" }) {
             </ul>
           )}
           <Link
-            to="/sellers"
+            to="/shoes/sellers"
             className="mt-6 inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-primary px-7 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
             {cta}

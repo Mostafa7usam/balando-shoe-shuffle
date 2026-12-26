@@ -52,7 +52,7 @@ function BrandMenu() {
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to="/sellers" className="font-semibold">
+          <Link to="/shoes/sellers" className="font-semibold">
             All shoe stores
           </Link>
         </DropdownMenuItem>

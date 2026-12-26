@@ -1,5 +1,9 @@
 # Routes
 
+The shoe site lives under `/shoes` (`shoes.index.tsx`, `shoes.search.tsx`, …).
+`/events` is a separate repo and Worker. `/` and the old shoe addresses are
+redirected in `src/lib/redirects.ts`.
+
 TanStack Start uses **file-based routing**. Every `.tsx` file in this directory
 defines a route. Do **not** create `src/pages/`, `src/routes/_app/index.tsx`, or
 `app/layout.tsx` — those are Next.js / Remix conventions. The only root layout

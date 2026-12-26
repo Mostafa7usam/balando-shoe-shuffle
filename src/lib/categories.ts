@@ -21,7 +21,7 @@ export type CategoryConfig = {
 export const CATEGORIES = [
   {
     slug: "sneakers",
-    path: "/sneakers",
+    path: "/shoes/sneakers",
     name: "Sneakers",
     arName: "كوتشيات",
     matches: ["sneaker"],
@@ -44,7 +44,7 @@ export const CATEGORIES = [
   },
   {
     slug: "running-shoes",
-    path: "/running-shoes",
+    path: "/shoes/running-shoes",
     name: "Running shoes",
     arName: "جزم جري",
     matches: ["running", "trail run"],
@@ -64,7 +64,7 @@ export const CATEGORIES = [
   },
   {
     slug: "slippers",
-    path: "/slippers",
+    path: "/shoes/slippers",
     name: "Slippers & slides",
     arName: "شباشب",
     matches: ["slipper", "slide", "flip flop", "شبشب"],
@@ -82,7 +82,7 @@ export const CATEGORIES = [
   },
   {
     slug: "clogs",
-    path: "/clogs",
+    path: "/shoes/clogs",
     name: "Clogs",
     arName: "كلوج",
     matches: ["clog", "crocs", "boston"],
@@ -98,7 +98,7 @@ export const CATEGORIES = [
   },
   {
     slug: "boots",
-    path: "/boots",
+    path: "/shoes/boots",
     name: "Boots",
     arName: "بوت",
     matches: ["boot"],
@@ -116,7 +116,7 @@ export const CATEGORIES = [
   },
   {
     slug: "sandals",
-    path: "/sandals",
+    path: "/shoes/sandals",
     name: "Sandals",
     arName: "صنادل",
     matches: ["sandal", "espadrille"],

@@ -9,7 +9,7 @@ const getNewBalanceData = createServerFn({ method: "GET" }).handler(() =>
   loadBrandData("new-balance"),
 );
 
-export const Route = createFileRoute("/new-balance")({
+export const Route = createFileRoute("/shoes/new-balance")({
   loader: () => getNewBalanceData(),
   head: ({ loaderData }) => buildBrandHead(brand, loaderData),
   staticData: { sitemap: true },

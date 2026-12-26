@@ -68,7 +68,7 @@ export function buildBrandHead(brand: BrandConfig, loaderData: BrandLoadResult |
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "waggado", item: SITE_URL },
+          { "@type": "ListItem", position: 1, name: "waggado", item: `${SITE_URL}/shoes` },
           { "@type": "ListItem", position: 2, name: `${label} shoes`, item: url },
         ],
       },
@@ -241,7 +241,7 @@ export function BrandPage({ brand, data }: { brand: BrandConfig; data: BrandLoad
         <div className="on-dark">
           <div className="mx-auto max-w-7xl px-4 pb-12 pt-6">
             <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-              <Link to="/" className="hover:text-primary">
+              <Link to="/shoes" className="hover:text-primary">
                 waggado
               </Link>{" "}
               / <span className="text-foreground">{label} shoes</span>
@@ -270,7 +270,7 @@ export function BrandPage({ brand, data }: { brand: BrandConfig; data: BrandLoad
                 {models.map(({ name, term, listings }) => (
                   <Link
                     key={name}
-                    to="/search"
+                    to="/shoes/search"
                     search={{ q: `${brand.searchTerm} ${term}` }}
                     className="rounded-xl border-[1.5px] border-foreground px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
                   >
@@ -401,7 +401,7 @@ export function BrandPage({ brand, data }: { brand: BrandConfig; data: BrandLoad
               Looking for a specific size, color, or price? Filter all {label} listings.
             </p>
             <Link
-              to="/search"
+              to="/shoes/search"
               search={{ q: brand.searchTerm }}
               className="inline-flex items-center gap-2 min-h-12 rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
