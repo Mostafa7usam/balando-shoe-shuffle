@@ -10,7 +10,7 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ rightContent }: SiteHeaderProps) {
   return (
-    <header className="on-dark sticky top-0 z-40">
+    <header className="on-dark sticky top-0 z-40 -mb-px">
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2.5 lg:gap-x-4 lg:py-3">
         <nav
           aria-label="Main navigation"

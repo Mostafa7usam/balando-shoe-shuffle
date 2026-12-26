@@ -434,7 +434,7 @@ function SearchPage() {
                           className="absolute inset-0 z-[1] rounded-2xl"
                         />
                       )}
-                      <div className="aspect-square overflow-hidden rounded-2xl bg-sand">
+                      <div className="aspect-square overflow-hidden rounded-2xl bg-white">
                         <ProductImage
                           src={p.image_url}
                           title={p.title}

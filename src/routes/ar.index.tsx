@@ -131,7 +131,7 @@ function ArabicLanding() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
-      <header className="on-dark sticky top-0 z-40">
+      <header className="on-dark sticky top-0 z-40 -mb-px">
         <nav
           aria-label="التنقل الرئيسي"
           className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-3"
@@ -240,7 +240,7 @@ function ArabicLanding() {
                           className="absolute inset-0 z-[1] rounded-2xl"
                         />
                       )}
-                      <div className="aspect-square overflow-hidden rounded-2xl bg-background">
+                      <div className="aspect-square overflow-hidden rounded-2xl bg-white">
                         {product.image_url ? (
                           <img
                             src={product.image_url}

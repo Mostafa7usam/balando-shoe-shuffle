@@ -256,7 +256,7 @@ function Landing() {
                               className="absolute inset-0 z-[1] rounded-2xl"
                             />
                           )}
-                          <div className="aspect-square overflow-hidden rounded-2xl bg-background">
+                          <div className="aspect-square overflow-hidden rounded-2xl bg-white">
                             <TrendingProductImage src={product.image_url} title={product.title} />
                           </div>
                           <div className="px-2 pb-2 pt-4">

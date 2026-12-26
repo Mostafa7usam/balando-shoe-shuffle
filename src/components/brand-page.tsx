@@ -162,7 +162,7 @@ export function ProductGrid({ products }: { products: FeaturedProduct[] }) {
               aria-label={`View ${product.title} at ${storeName}`}
               className={productUrl ? "cursor-pointer" : "cursor-default"}
             >
-              <div className="aspect-square overflow-hidden rounded-2xl bg-background">
+              <div className="aspect-square overflow-hidden rounded-2xl bg-white">
                 <ProductImage
                   src={product.cheapestOffer.imageUrl}
                   title={product.title}
