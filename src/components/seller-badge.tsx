@@ -56,7 +56,7 @@ export function SellerBadge({
                   ? `صفحة ${seller.username} على إنستجرام`
                   : `${seller.username} on Instagram`
               }
-              className={`relative z-10 flex items-center gap-1 text-foreground hover:text-primary hover:underline ${nameClass}`}
+              className={`relative z-10 flex items-center gap-1 text-foreground hover:underline ${nameClass}`}
             >
               <Instagram className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{label}</span>

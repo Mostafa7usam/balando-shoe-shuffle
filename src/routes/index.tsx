@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { createServerFn } from "@tanstack/react-start";
-import { ArrowRight, BadgeCheck, SlidersHorizontal, Store, Tag } from "lucide-react";
+import { ArrowRight, SlidersHorizontal, Store, Tag } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BRANDS } from "@/lib/brands";
@@ -109,12 +109,6 @@ export const Route = createFileRoute("/")({
       { rel: "alternate", hreflang: "ar-EG", href: "https://waggado.app/ar" },
       { rel: "alternate", hreflang: "en", href: "https://waggado.app/" },
       { rel: "alternate", hreflang: "x-default", href: "https://waggado.app/" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap",
-      },
     ],
   }),
   staticData: { sitemap: true },
@@ -150,31 +144,33 @@ function Landing() {
       />
 
       <main>
-        <section className="relative overflow-hidden">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-8 pt-4 sm:pb-10 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_400px]">
-            <div>
-              <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-                Every shoe store in Egypt.
-                <span className="block text-primary">Filtered by your size.</span>
+        <section className="on-dark overflow-hidden">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-4 sm:pt-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 lg:pb-16">
+            <div className="min-w-0">
+              <h1 className="font-display text-[3.25rem] font-bold leading-none text-foreground sm:text-7xl xl:text-[6.25rem]">
+                We scroll for you.
               </h1>
-              <p className="mt-4 text-lg text-muted-foreground">{heroSubline}</p>
+              <p className="mt-6 text-xl font-semibold text-primary">
+                Every shoe store in Egypt, in one place.
+              </p>
+              <p className="mt-2 text-lg text-foreground">{heroSubline}</p>
               <HeroSearch lang="en" />
             </div>
             <HeroCollage products={trendingProducts} lang="en" />
           </div>
         </section>
 
-        <section className="border-y border-border bg-card">
-          <div className="mx-auto max-w-6xl px-4 py-12">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+        <section>
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
+            <div>
+              <h2 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-5xl">
                 Shopping ads found you. Now you find them.
               </h2>
               <p className="mt-3 text-lg text-muted-foreground">
                 waggado flips the search around: you choose what you want and where to find it.
               </p>
             </div>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
               {[
                 {
                   icon: Tag,
@@ -192,31 +188,26 @@ function Landing() {
                   text: "Discover footwear businesses across Egypt, all in one place.",
                 },
               ].map((feature) => (
-                <div
-                  key={feature.title}
-                  className="rounded-2xl border border-border bg-background p-5 shadow-sm"
-                >
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary">
-                    <feature.icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-3 font-display text-lg font-bold text-foreground">
+                <div key={feature.title} className="border-t-[3px] border-foreground pt-5">
+                  <h3 className="flex items-center gap-2.5 font-display text-2xl font-bold text-foreground">
+                    <feature.icon className="h-6 w-6 shrink-0" aria-hidden="true" />
                     {feature.title}
                   </h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{feature.text}</p>
+                  <p className="mt-2 text-foreground">{feature.text}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pb-12">
-          <div className="mb-8">
-            <div className="mb-4 flex items-end justify-between gap-4">
+        <section className="bg-sand">
+          <div className="mx-auto max-w-7xl px-4 py-16">
+            <div className="mb-8 flex items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                <h2 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-5xl">
                   Trending shoes in Egypt
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-3 pe-24 text-foreground">
                   Popular styles from Egypt’s top and rising searches.
                 </p>
               </div>
@@ -254,7 +245,7 @@ function Landing() {
                         className="basis-[82%] pl-3 sm:basis-1/2 lg:basis-1/4"
                       >
                         <div
-                          className={`relative group block h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md ${
+                          className={`group relative block h-full overflow-hidden rounded-3xl bg-card p-3 transition-shadow hover:shadow-lg ${
                             productUrl ? "cursor-pointer" : "cursor-default"
                           }`}
                         >
@@ -265,27 +256,27 @@ function Landing() {
                               className="absolute inset-0 z-[1] rounded-2xl"
                             />
                           )}
-                          <div className="aspect-square overflow-hidden bg-muted">
+                          <div className="aspect-square overflow-hidden rounded-2xl bg-background">
                             <TrendingProductImage src={product.image_url} title={product.title} />
                           </div>
-                          <div className="p-4">
+                          <div className="px-2 pb-2 pt-4">
                             <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                               Trending: {product.trending_query}
                             </p>
-                            <h3 className="line-clamp-2 min-h-12 font-display font-bold text-foreground">
+                            <h3 className="line-clamp-2 min-h-12 font-semibold text-foreground">
                               {product.title}
                             </h3>
-                            <p className="mt-1 font-semibold text-primary">
+                            <p className="mt-1 font-display text-2xl font-bold text-foreground">
                               {formatEGP(product.price_egp)}
                             </p>
                             <SellerBadge
                               name={getSellerName(product.product_url, product.display_name)}
                               productUrl={product.product_url}
                               logoUrl={product.profile_pic_url}
-                              className="mt-3"
+                              className="mt-3 border-t border-border pt-3"
                             />
                             {productUrl && (
-                              <p className="mt-3 text-sm font-semibold text-primary">
+                              <p className="mt-3 text-sm font-semibold text-foreground underline underline-offset-4">
                                 View product →
                               </p>
                             )}
@@ -295,8 +286,8 @@ function Landing() {
                     );
                   })}
                 </CarouselContent>
-                <CarouselPrevious className="left-auto right-12 top-[-3.25rem] translate-y-0" />
-                <CarouselNext className="right-0 top-[-3.25rem] translate-y-0" />
+                <CarouselPrevious className="left-auto right-14 top-[-4.5rem] h-11 w-11 translate-y-0 border-[1.5px] bg-transparent" />
+                <CarouselNext className="right-0 top-[-4.5rem] h-11 w-11 translate-y-0 border-[1.5px] bg-transparent" />
               </Carousel>
             ) : (
               <p className="rounded-2xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
@@ -304,50 +295,60 @@ function Landing() {
               </p>
             )}
           </div>
-          <nav aria-label="Shop by brand" className="mx-auto max-w-6xl px-4 pb-8 pt-4">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              Compare prices by brand
-            </h2>
-            <p className="mt-2 text-muted-foreground">
-              Live price guides for the brands Egyptians search for most.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {BRANDS.map((brand) => (
-                <Link
-                  key={brand.slug}
-                  to={brand.path}
-                  className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
-                  {brand.slug === "on-running" ? "On running" : brand.name}
-                </Link>
-              ))}
-            </div>
-          </nav>
-          <nav aria-label="Shop by shoe type" className="mx-auto max-w-6xl px-4 pb-8 pt-4">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              Compare prices by shoe type
-            </h2>
-            <p className="mt-2 text-muted-foreground">
-              Sneakers, running shoes, slippers, clogs, boots and sandals from stores across Egypt.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {CATEGORIES.map((category) => (
-                <Link
-                  key={category.slug}
-                  to={category.path}
-                  className="rounded-full border border-primary/30 bg-accent px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
-                  {category.name}
-                </Link>
-              ))}
-            </div>
-          </nav>
-          <StoresStrip lang="en" />
-          <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        </section>
+
+        <section className="on-dark">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 lg:grid-cols-2 lg:gap-16">
+            <nav aria-label="Shop by brand">
+              <h2 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+                Compare prices by brand
+              </h2>
+              <p className="mt-3 text-foreground">
+                Live price guides for the brands Egyptians search for most.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {BRANDS.map((brand) => (
+                  <Link
+                    key={brand.slug}
+                    to={brand.path}
+                    className="rounded-xl border-[1.5px] border-foreground px-4 py-2.5 font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                  >
+                    {brand.slug === "on-running" ? "On running" : brand.name}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+            <nav aria-label="Shop by shoe type">
+              <h2 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+                Compare prices by shoe type
+              </h2>
+              <p className="mt-3 text-foreground">
+                Sneakers, running shoes, slippers, clogs, boots and sandals from stores across
+                Egypt.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {CATEGORIES.map((category) => (
+                  <Link
+                    key={category.slug}
+                    to={category.path}
+                    className="rounded-xl border-[1.5px] border-foreground px-4 py-2.5 font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                  >
+                    {category.name}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          </div>
+        </section>
+
+        <StoresStrip lang="en" />
+
+        <section>
+          <div className="mx-auto max-w-7xl px-4 pb-20">
+            <h2 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-5xl">
               Frequently asked questions
             </h2>
-            <div className="mt-6 max-w-3xl space-y-6">
+            <div className="mt-8 grid gap-x-14 gap-y-8 lg:grid-cols-2">
               {[
                 [
                   "Does waggado sell shoes?",
@@ -366,21 +367,23 @@ function Landing() {
                   "Prices are collected from store pages and may change. The final price is the one shown on the store page at the time of purchase.",
                 ],
               ].map(([question, answer]) => (
-                <div key={question}>
-                  <h3 className="font-bold text-foreground">{question}</h3>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">{answer}</p>
+                <div key={question} className="border-t border-foreground/30 pt-5">
+                  <h3 className="text-lg font-bold text-foreground">{question}</h3>
+                  <p className="mt-2 leading-7 text-foreground">{answer}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="overflow-hidden rounded-3xl bg-primary px-6 py-10 text-center text-primary-foreground shadow-xl shadow-primary/20 sm:py-12">
-            <BadgeCheck className="mx-auto h-10 w-10 opacity-80" />
-            <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+        </section>
+
+        <section className="bg-gold text-ink">
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 py-16 md:flex-row md:items-center">
+            <h2 className="max-w-3xl font-display text-4xl font-bold leading-[1.1] sm:text-6xl">
               Your perfect pair is already in Egypt. Go find it.
             </h2>
             <Link
               to="/search"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-background px-7 py-3.5 font-display font-bold text-primary transition-transform hover:scale-[1.03]"
+              className="inline-flex min-h-14 shrink-0 items-center gap-2 rounded-2xl bg-ink px-7 text-lg font-semibold text-cream transition-opacity hover:opacity-90"
             >
               Start searching
               <ArrowRight className="h-4 w-4" />

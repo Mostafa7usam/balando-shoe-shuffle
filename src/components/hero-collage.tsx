@@ -20,19 +20,19 @@ function safeStoreUrl(value: string | null) {
 }
 
 /**
- * Desktop-only grid of real products next to the hero copy, so the hero shows
- * what the site actually has instead of leaving empty space.
+ * Real products beside the hero copy: a 2x2 grid on desktop, and a row that
+ * scrolls sideways under the search box on smaller screens.
  */
 export function HeroCollage({ products, lang }: HeroCollageProps) {
   const tiles = products.filter((product) => product.image_url).slice(0, 4);
   if (tiles.length < 4) return null;
 
   return (
-    <div className="hidden rounded-3xl bg-primary/10 p-4 lg:block">
-      <p className="mb-3 px-1 text-xs font-bold uppercase tracking-wide text-primary">
+    <div className="-mx-4 min-w-0 rounded-t-3xl bg-panel py-5 lg:mx-0 lg:rounded-3xl lg:p-5">
+      <p className="mb-4 px-4 text-lg font-semibold text-gold lg:px-1">
         {lang === "ar" ? "الأكتر بحثًا دلوقتي" : "Trending now"}
       </p>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 lg:pb-0">
         {tiles.map((product, index) => {
           const url = safeStoreUrl(product.product_url);
           const price =
@@ -42,7 +42,7 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
           return (
             <div
               key={product.id}
-              className="relative group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
+              className="on-light group relative w-44 shrink-0 snap-start rounded-2xl p-2 lg:w-auto"
             >
               {url && (
                 <a
@@ -53,7 +53,7 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
                   className="absolute inset-0 z-[1] rounded-2xl"
                 />
               )}
-              <div className="aspect-square overflow-hidden bg-muted">
+              <div className="aspect-square overflow-hidden rounded-xl bg-white lg:aspect-[4/3]">
                 <img
                   src={product.image_url ?? undefined}
                   alt=""
@@ -62,8 +62,8 @@ export function HeroCollage({ products, lang }: HeroCollageProps) {
                   className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-              <div className="px-3 py-2">
-                <p className="text-sm font-bold text-primary">{price}</p>
+              <div className="px-1.5 pb-1 pt-2">
+                <p className="text-lg font-bold tracking-tight text-foreground">{price}</p>
                 <SellerBadge
                   name={getSellerName(product.product_url, product.display_name, lang)}
                   productUrl={product.product_url}

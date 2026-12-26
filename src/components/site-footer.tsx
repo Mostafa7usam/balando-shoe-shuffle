@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import { Logo } from "@/components/logo";
 import { BRANDS } from "@/lib/brands";
 import { CATEGORIES } from "@/lib/categories";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-12 border-t border-border bg-card">
-      <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground">
+    <footer className="on-dark">
+      <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-muted-foreground">
         <nav aria-label="Shoe brands">
           <p className="mb-3 font-display font-bold text-foreground">
             Compare shoe prices by brand
@@ -32,12 +33,15 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-border pt-5 text-center sm:flex-row sm:text-left">
-          <p>
-            <span className="font-display font-extrabold text-foreground">waggado</span> — find your
-            perfect fit, Egypt 🇪🇬
+        <div className="mt-10 flex flex-col items-center justify-between gap-5 border-t border-border pt-8 text-center md:flex-row md:text-left">
+          <div>
+            <Logo className="text-[1.75rem] text-foreground" />
+            <p className="mt-1">Find your perfect fit, Egypt 🇪🇬</p>
+          </div>
+          <p lang="ar" dir="rtl" className="text-lg font-semibold text-foreground">
+            سيب السكرول علينا
           </p>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             <Link to="/ar" className="font-semibold text-primary hover:underline">
               العربية
             </Link>
