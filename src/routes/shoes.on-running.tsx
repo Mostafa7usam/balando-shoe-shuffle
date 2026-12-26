@@ -9,7 +9,7 @@ const getOnRunningData = createServerFn({ method: "GET" }).handler(() =>
   loadBrandData("on-running"),
 );
 
-export const Route = createFileRoute("/on-running")({
+export const Route = createFileRoute("/shoes/on-running")({
   loader: () => getOnRunningData(),
   head: ({ loaderData }) => buildBrandHead(brand, loaderData),
   staticData: { sitemap: true },

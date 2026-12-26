@@ -40,7 +40,7 @@ function getProductUrl(value: string | null) {
   }
 }
 
-export const Route = createFileRoute("/ar/")({
+export const Route = createFileRoute("/shoes/ar/")({
   loader: async () => {
     const [trending, stats] = await Promise.all([
       getTrending().catch((error) => {
@@ -68,16 +68,16 @@ export const Route = createFileRoute("/ar/")({
         content:
           "دوّر على جزم وصنادل من متاجر مصرية، قارن الأسعار واختار المقاس واللون، وكمّل الشراء من المتجر مباشرة.",
       },
-      { property: "og:url", content: "https://waggado.app/ar" },
+      { property: "og:url", content: "https://waggado.app/shoes/ar" },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "ar_EG" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "canonical", href: "https://waggado.app/ar" },
-      { rel: "alternate", hreflang: "ar-EG", href: "https://waggado.app/ar" },
-      { rel: "alternate", hreflang: "en", href: "https://waggado.app/" },
-      { rel: "alternate", hreflang: "x-default", href: "https://waggado.app/" },
+      { rel: "canonical", href: "https://waggado.app/shoes/ar" },
+      { rel: "alternate", hreflang: "ar-EG", href: "https://waggado.app/shoes/ar" },
+      { rel: "alternate", hreflang: "en", href: "https://waggado.app/shoes" },
+      { rel: "alternate", hreflang: "x-default", href: "https://waggado.app/shoes" },
       {
         rel: "preload",
         href: "/fonts/alexandria-arabic.woff2",
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/ar/")({
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "waggado",
-          url: "https://waggado.app/ar",
+          url: "https://waggado.app/shoes/ar",
           inLanguage: "ar-EG",
         }),
       },
@@ -119,12 +119,12 @@ function ArabicLanding() {
 
   // Tiles with a category page link there; the rest open a search.
   const types: [string, string, string | null][] = [
-    ["كوتشيات", "sneaker", "/sneakers"],
-    ["صنادل", "sandal", "/sandals"],
-    ["شباشب", "slide", "/slippers"],
-    ["بوت", "boot", "/boots"],
-    ["جزم جري", "running", "/running-shoes"],
-    ["كلوج", "clog", "/clogs"],
+    ["كوتشيات", "sneaker", "/shoes/sneakers"],
+    ["صنادل", "sandal", "/shoes/sandals"],
+    ["شباشب", "slide", "/shoes/slippers"],
+    ["بوت", "boot", "/shoes/boots"],
+    ["جزم جري", "running", "/shoes/running-shoes"],
+    ["كلوج", "clog", "/shoes/clogs"],
   ];
   const tileClass =
     "group flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border-[1.5px] border-foreground p-4 text-center font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground";
@@ -137,16 +137,16 @@ function ArabicLanding() {
           className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-3"
         >
           <Link
-            to="/search"
+            to="/shoes/search"
             className="inline-flex min-h-11 items-center justify-self-start whitespace-nowrap font-semibold max-[374px]:text-sm text-foreground hover:text-primary"
           >
             كل الأحذية
           </Link>
-          <Link to="/" className="text-foreground">
+          <Link to="/shoes" className="text-foreground">
             <Logo className="text-[1.75rem] max-[374px]:text-2xl lg:text-[2.125rem]" />
           </Link>
           <Link
-            to="/"
+            to="/shoes"
             lang="en"
             className="inline-flex min-h-11 items-center justify-self-end rounded-xl border-[1.5px] border-foreground px-3 sm:px-4 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
           >
@@ -206,7 +206,7 @@ function ArabicLanding() {
                     {label}
                   </Link>
                 ) : (
-                  <Link key={label} to="/search" search={{ q: term }} className={tileClass}>
+                  <Link key={label} to="/shoes/search" search={{ q: term }} className={tileClass}>
                     <Footprints className="h-6 w-6 text-primary group-hover:text-primary-foreground" />
                     {label}
                   </Link>
@@ -360,7 +360,7 @@ function ArabicLanding() {
               الجزمة المناسبة ليك موجودة في مصر. دوس ودور عليه.
             </h2>
             <Link
-              to="/search"
+              to="/shoes/search"
               className="inline-flex min-h-14 shrink-0 items-center gap-2 rounded-2xl bg-ink px-7 text-lg font-semibold text-cream transition-opacity hover:opacity-90"
             >
               ابدأ البحث
@@ -382,11 +382,11 @@ function ArabicLanding() {
               <p className="mt-1 text-muted-foreground">لاقي مقاسك في مصر 🇪🇬</p>
             </div>
             <div className="flex gap-4">
-              <Link to="/sellers" className="font-semibold text-primary">
+              <Link to="/shoes/sellers" className="font-semibold text-primary">
                 كل المتاجر
               </Link>
               <Link
-                to="/search"
+                to="/shoes/search"
                 className="inline-flex items-center gap-1 font-semibold text-primary"
               >
                 كل الأحذية <ArrowLeft className="h-4 w-4" />

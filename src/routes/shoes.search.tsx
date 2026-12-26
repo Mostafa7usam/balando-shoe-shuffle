@@ -19,7 +19,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-export const Route = createFileRoute("/search")({
+export const Route = createFileRoute("/shoes/search")({
   validateSearch: z.object({
     q: z.string().optional(),
     size: z
@@ -66,7 +66,7 @@ export const Route = createFileRoute("/search")({
         { name: "twitter:card", content: "summary_large_image" },
         ...(q || loadedSize ? [{ name: "robots", content: "noindex, follow" }] : []),
       ],
-      links: [{ rel: "canonical", href: "https://waggado.app/search" }],
+      links: [{ rel: "canonical", href: "https://waggado.app/shoes/search" }],
     };
   },
   staticData: { sitemap: true },
@@ -554,7 +554,7 @@ function SearchPage() {
             <Logo className="text-[1.75rem] text-foreground" />
             <p className="mt-1">
               Find your perfect fit, Egypt 🇪🇬 ·{" "}
-              <Link to="/sellers" className="font-semibold text-primary hover:underline">
+              <Link to="/shoes/sellers" className="font-semibold text-primary hover:underline">
                 All shoe stores
               </Link>
             </p>

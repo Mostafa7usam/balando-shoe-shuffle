@@ -18,7 +18,7 @@ export type BrandConfig = {
 export const BRANDS = [
   {
     slug: "adidas",
-    path: "/adidas",
+    path: "/shoes/adidas",
     name: "Adidas",
     arName: "اديداس",
     match: "adidas",
@@ -37,7 +37,7 @@ export const BRANDS = [
   },
   {
     slug: "nike",
-    path: "/nike",
+    path: "/shoes/nike",
     name: "Nike",
     arName: "نايك",
     match: "nike",
@@ -57,7 +57,7 @@ export const BRANDS = [
   },
   {
     slug: "new-balance",
-    path: "/new-balance",
+    path: "/shoes/new-balance",
     name: "New Balance",
     arName: "نيو بالانس",
     match: "new balance",
@@ -76,7 +76,7 @@ export const BRANDS = [
   },
   {
     slug: "puma",
-    path: "/puma",
+    path: "/shoes/puma",
     name: "Puma",
     arName: "بوما",
     match: "puma",
@@ -91,7 +91,7 @@ export const BRANDS = [
   },
   {
     slug: "skechers",
-    path: "/skechers",
+    path: "/shoes/skechers",
     name: "Skechers",
     arName: "سكيتشرز",
     match: "skechers",
@@ -107,7 +107,7 @@ export const BRANDS = [
   },
   {
     slug: "on-running",
-    path: "/on-running",
+    path: "/shoes/on-running",
     name: "On",
     arName: "أون",
     match: "on cloud",
@@ -124,7 +124,7 @@ export const BRANDS = [
   },
   {
     slug: "asics",
-    path: "/asics",
+    path: "/shoes/asics",
     name: "Asics",
     arName: "أسيكس",
     match: "asics",

@@ -42,13 +42,13 @@ export function SiteFooter() {
             سيب السكرول علينا
           </p>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-            <Link to="/ar" className="font-semibold text-primary hover:underline">
+            <Link to="/shoes/ar" className="font-semibold text-primary hover:underline">
               العربية
             </Link>
-            <Link to="/sellers" className="font-semibold text-primary hover:underline">
+            <Link to="/shoes/sellers" className="font-semibold text-primary hover:underline">
               All shoe stores
             </Link>
-            <Link to="/search" className="font-semibold text-primary hover:underline">
+            <Link to="/shoes/search" className="font-semibold text-primary hover:underline">
               Search all shoes →
             </Link>
           </div>

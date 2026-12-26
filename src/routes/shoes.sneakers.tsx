@@ -4,18 +4,18 @@ import { CategoryPage, buildCategoryHead } from "@/components/category-page";
 import { loadCategoryData } from "@/lib/category-data";
 import { getCategory } from "@/lib/categories";
 
-const category = getCategory("slippers")!;
-const getSlippersData = createServerFn({ method: "GET" }).handler(() =>
-  loadCategoryData("slippers"),
+const category = getCategory("sneakers")!;
+const getSneakersData = createServerFn({ method: "GET" }).handler(() =>
+  loadCategoryData("sneakers"),
 );
 
-export const Route = createFileRoute("/slippers")({
-  loader: () => getSlippersData(),
+export const Route = createFileRoute("/shoes/sneakers")({
+  loader: () => getSneakersData(),
   head: ({ loaderData }) => buildCategoryHead(category, loaderData),
   staticData: { sitemap: true },
-  component: SlippersPage,
+  component: SneakersPage,
 });
 
-function SlippersPage() {
+function SneakersPage() {
   return <CategoryPage category={category} data={Route.useLoaderData()} />;
 }

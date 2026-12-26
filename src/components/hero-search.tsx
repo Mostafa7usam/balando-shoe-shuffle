@@ -52,7 +52,7 @@ export function HeroSearch({ lang }: HeroSearchProps) {
         event.preventDefault();
         const normalized = normalizeArabicQuery(query);
         void navigate({
-          to: "/search",
+          to: "/shoes/search",
           search: { q: normalized || undefined, size: size ?? undefined },
         });
       }}

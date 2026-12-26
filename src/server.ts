@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { redirectOldAddress } from "./lib/redirects";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -41,9 +42,9 @@ function addPublicPageCacheHeader(request: Request, response: Response): Respons
 
   const url = new URL(request.url);
   const shouldCache =
-    url.pathname === "/" ||
-    url.pathname === "/adidas" ||
-    (url.pathname === "/search" && !url.searchParams.get("q"));
+    url.pathname === "/shoes" ||
+    url.pathname === "/shoes/adidas" ||
+    (url.pathname === "/shoes/search" && !url.searchParams.get("q"));
   if (!shouldCache) return response;
 
   const headers = new Headers(response.headers);
@@ -66,6 +67,9 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const redirect = redirectOldAddress(request);
+    if (redirect) return redirect;
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

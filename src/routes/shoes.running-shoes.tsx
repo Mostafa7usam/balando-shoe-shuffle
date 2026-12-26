@@ -9,7 +9,7 @@ const getRunningShoesData = createServerFn({ method: "GET" }).handler(() =>
   loadCategoryData("running-shoes"),
 );
 
-export const Route = createFileRoute("/running-shoes")({
+export const Route = createFileRoute("/shoes/running-shoes")({
   loader: () => getRunningShoesData(),
   head: ({ loaderData }) => buildCategoryHead(category, loaderData),
   staticData: { sitemap: true },
